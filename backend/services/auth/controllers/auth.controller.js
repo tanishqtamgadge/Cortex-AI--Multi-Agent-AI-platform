@@ -1,0 +1,163 @@
+import crypto from "node:crypto"
+import { getAuth } from "firebase-admin/auth"
+import { app } from "../config/firebase.js"
+import User from "../models/user.model.js"
+import redis from "../../../shared/redis/redis.js"
+
+const SESSION_TTL = 7 * 24 * 60 * 60
+const OBJECT_ID = /^[a-f0-9]{24}$/i
+const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const COST = {
+    chat: 1,
+    search: 5,
+    coding: 10,
+    pdf: 10,
+    ppt: 10,
+    vision: 10
+}
+
+const cookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production" || process.env.COOKIE_SECURE === "true",
+    sameSite: "strict",
+    path: "/"
+})
+
+const sessionPayload = (user) => JSON.stringify({
+    userId: String(user._id),
+    name: user.name,
+    email: user.email,
+    avatar: user.avatar,
+    plan: user.plan,
+    credits: user.credits,
+    totalCredits: user.totalCredits,
+    planExpiresAt: user.planExpiresAt
+})
+
+const publicUser = (user) => ({
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    avatar: user.avatar,
+    plan: user.plan,
+    credits: user.credits,
+    totalCredits: user.totalCredits,
+    planExpiresAt: user.planExpiresAt
+})
+
+export const login = async (req, res) => {
+    try {
+        const token = req.body?.token
+        if (typeof token !== "string" || !token || token.length > 4096) {
+            return res.status(400).json({ message: "Invalid request" })
+        }
+
+        let decoded
+        try {
+            decoded = await getAuth(app).verifyIdToken(token, true)
+        } catch {
+            return res.status(401).json({ message: "Sign-in failed. Please try again." })
+        }
+
+        let user = await User.findOne({ firebaseUid: decoded.uid })
+        if (!user) {
+            user = await User.create({
+                firebaseUid: decoded.uid,
+                name: decoded.name,
+                email: decoded.email,
+                avatar: decoded.picture
+            })
+        }
+
+        const sessionId = crypto.randomUUID()
+
+        // Rotate: invalidate any session previously issued for this account.
+        const previousSessionId = await redis.get(`user-session-${user._id}`)
+        if (previousSessionId && SESSION_ID.test(previousSessionId)) {
+            await redis.del(`session-${previousSessionId}`)
+        }
+
+        await redis.set(`user-session-${user._id}`, sessionId, "EX", SESSION_TTL)
+        await redis.set(`session-${sessionId}`, sessionPayload(user), "EX", SESSION_TTL)
+
+        res.cookie("session", sessionId, {
+            ...cookieOptions(),
+            maxAge: SESSION_TTL * 1000
+        })
+
+        return res.status(200).json(publicUser(user))
+    } catch (error) {
+        console.error("login error:", error?.message || error)
+        return res.status(500).json({ message: "Sign-in is temporarily unavailable. Please try again." })
+    }
+}
+
+export const logOut = async (req, res) => {
+    try {
+        const sessionId = req.cookies?.session
+        if (typeof sessionId === "string" && SESSION_ID.test(sessionId)) {
+            const raw = await redis.get(`session-${sessionId}`)
+            if (raw) {
+                try {
+                    const session = JSON.parse(raw)
+                    if (session?.userId) {
+                        const current = await redis.get(`user-session-${session.userId}`)
+                        if (current === sessionId) {
+                            await redis.del(`user-session-${session.userId}`)
+                        }
+                    }
+                } catch {}
+            }
+            await redis.del(`session-${sessionId}`)
+        }
+
+        res.clearCookie("session", cookieOptions())
+        return res.status(200).json({ message: "logout successfully" })
+    } catch (error) {
+        console.error("logout error:", error?.message || error)
+        return res.status(500).json({ message: "Unable to log out right now. Please try again." })
+    }
+}
+
+// Internal-only endpoint: called by the agent service with the shared secret.
+export const deductCredits = async (req, res) => {
+    try {
+        const { userId, agent } = req.body || {}
+        if (typeof userId !== "string" || !OBJECT_ID.test(userId)) {
+            return res.status(400).json({ message: "Invalid user" })
+        }
+        if (typeof agent !== "string" || !Object.hasOwn(COST, agent)) {
+            return res.status(400).json({ message: "Invalid agent" })
+        }
+
+        const requiredCredits = COST[agent]
+        const user = await User.findOneAndUpdate(
+            { _id: userId, credits: { $gte: requiredCredits } },
+            { $inc: { credits: -requiredCredits } },
+            { new: true }
+        )
+
+        if (!user) {
+            const exists = await User.exists({ _id: userId })
+            return exists
+                ? res.status(400).json({ message: "Not enough credits." })
+                : res.status(404).json({ message: "User not found" })
+        }
+
+        // Keep the cached session in sync without extending its lifetime.
+        const sessionId = await redis.get(`user-session-${user._id}`)
+        if (sessionId && SESSION_ID.test(sessionId)) {
+            const sessionKey = `session-${sessionId}`
+            const ttl = await redis.ttl(sessionKey)
+            if (ttl > 0) {
+                await redis.set(sessionKey, sessionPayload(user), "EX", ttl)
+            }
+        }
+
+        return res.status(200).json({ success: true, credits: user.credits })
+    } catch (error) {
+        console.error("deductCredits error:", error?.message || error)
+        return res.status(500).json({ message: "Unable to process request" })
+    }
+}

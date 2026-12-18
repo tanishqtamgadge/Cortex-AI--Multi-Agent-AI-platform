@@ -1,0 +1,273 @@
+import { Check, Copy, ExternalLink, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import React from 'react'
+import { useState } from 'react'
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
+import { motion } from 'motion/react'
+import { safeHttpUrl, safeLinkUrl } from '../utils/url'
+function MessageBubble({ role, content, images }) {
+  const isUser = role === "user"
+  const safeImages = Array.isArray(images) ? images.map((img) => safeHttpUrl(img)).filter(Boolean) : []
+  const [lightBox, setLightBox] = useState(null)
+  const [copiedCode, setCopiedCode] = useState("")
+  const [copiedMsg, setCopiedMsg] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+
+  const copyCode = async (code) => {
+    await navigator.clipboard.writeText(code)
+    setCopiedCode(code)
+    setTimeout(() => {
+      setCopiedCode("")
+    }, 2000)
+  }
+
+  const copyAnswer = async () => {
+    try {
+      await navigator.clipboard.writeText(content || "")
+      setCopiedMsg(true)
+      setTimeout(() => setCopiedMsg(false), 2000)
+    } catch {}
+  }
+
+  const regenerate = () => {
+    window.dispatchEvent(new CustomEvent("cortex:regenerate"))
+  }
+
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className={`group flex ${isUser ? "justify-end" : "justify-start"}`}
+    >
+      <div className={`min-w-0 ${isUser ? "max-w-[78%] md:max-w-[68%]" : "w-full"}`}>
+        {!isUser && (
+          <div className='flex items-center gap-2.5 mb-2.5'>
+            <div className='flex items-center justify-center w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 shrink-0'>
+              <Sparkles size={13} className="text-white" />
+            </div>
+            <span className='text-[13px] font-semibold text-slate-300 tracking-tight'>CortexAI</span>
+          </div>
+        )}
+      <div className={`break-words overflow-hidden leading-relaxed
+        ${isUser
+          ? "chat-prose px-4 py-2.5 rounded-[20px] rounded-br-md bg-gradient-to-br from-indigo-500 to-violet-700 text-white shadow-[0_2px_16px_rgba(99,102,241,0.25)]"
+          : "chat-prose text-slate-200 text-[15px] leading-[1.75]"
+        }`}>
+
+
+        {safeImages.length > 0 && (
+          <div className='flex flex-wrap gap-3 mt-4'>
+            {safeImages.map((img, i) => (
+              <img
+                key={i}
+                src={img}
+                alt={`Generated image ${i + 1}`}
+                referrerPolicy="no-referrer"
+                onClick={() => setLightBox(img)}
+                loading="lazy"
+                onError={(e) => e.currentTarget.remove()}
+                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-white/10 cursor-zoom-in hover:opacity-90 transition my-2"
+
+              />
+            ))}
+          </div>
+        )}
+
+
+        <Markdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            h1: ({ children }) => (
+              <h1 className='text-[21px] leading-snug font-bold mt-6 mb-3 tracking-tight'>{children}</h1>
+            ),
+            h2: ({ children }) => (
+              <h2 className='text-[18px] leading-snug font-semibold mt-5 mb-2 tracking-tight'>{children}</h2>
+            ),
+            h3: ({ children }) => (
+              <h3 className='text-[16px] leading-snug font-semibold mt-4 mb-1.5'>{children}</h3>
+            ),
+            h4: ({ children }) => (
+              <h4 className='text-[15px] leading-snug font-semibold mt-3 mb-1'>{children}</h4>
+            ),
+            p: ({ children }) => (
+              <p className='mb-3 last:mb-0 whitespace-pre-wrap break-words'>{children}</p>
+            ),
+            ul: ({ children }) => (
+              <ul className='list-disc pl-6 space-y-1.5 my-3'>{children}</ul>
+            ),
+            ol: ({ children }) => (
+              <ol className='list-decimal pl-6 space-y-1.5 my-3'>{children}</ol>
+            ),
+            li: ({ children }) => (
+              <li className='leading-[1.7]'>{children}</li>
+            ),
+            blockquote: ({ children }) => (
+              <blockquote className='border-l-[3px] border-indigo-400/60 pl-4 my-4 text-slate-300'>{children}</blockquote>
+            ),
+            hr: () => (
+              <hr className='border-white/10 my-6' />
+            ),
+            strong: ({ children }) => (
+              <strong className='font-semibold text-slate-50'>{children}</strong>
+            ),
+            pre: ({ children }) => <>{children}</>,
+            table: ({ children }) => (
+              <div className='overflow-x-auto my-4'>
+                <table className='min-w-full border border-white/10'>
+                  {children}
+                </table>
+              </div>
+            ),
+            th: ({ children }) => (
+
+              <th className='border border-white/10 bg-white/5 px-3 py-2 text-left'>
+                {children}
+              </th>
+
+            ),
+            td: ({ children }) => (
+
+              <td className='border border-white/10 px-3 py-2'>
+                {children}
+              </td>
+
+            ),
+
+            a: ({ href, children }) => {
+              const safeHref = safeLinkUrl(href)
+              if (!safeHref) return <span>{children}</span>
+              return (
+                <a href={safeHref}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="text-indigo-300 underline decoration-indigo-400/40 underline-offset-2 hover:text-indigo-200 hover:decoration-indigo-300 transition-colors inline-flex items-center gap-1 break-all"
+                >
+                  {children}
+                  <ExternalLink size={12} className="shrink-0" />
+                </a>
+              )
+            },
+            code: ({ className, children }) => {
+              const value = String(children).trim()
+              
+
+              if (!className) {
+                return (
+                  <code className='px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-indigo-200 text-[13px] font-mono'>
+                    {value}
+                  </code>
+                )
+
+              }
+
+              const language = className.replace("language-", "")
+
+              return (
+                <div className='my-4 overflow-hidden rounded-xl border border-white/10 bg-[#111318]'>
+                  <div className='flex items-center justify-between bg-[#1b1d24] border-b border-white/10 px-4 py-2'>
+                    <span className='uppercase text-xs text-slate-400'>
+                      {language}
+                    </span>
+                    <button className='flex items-center gap-1 text-xs' 
+                    onClick={() => copyCode(value)}>
+                      {
+                        copiedCode == value ?
+                          <>
+                            <Check size={14}/>
+                            Copied
+                          </> :
+                          <><Copy size={14} />Copy</>
+                      }
+                    </button>
+                  </div>
+
+
+                  <SyntaxHighlighter
+                    language={language}
+                    style={oneDark}
+                    wrapLongLines
+                    showLineNumbers
+                    customStyle={{
+                      margin: 0,
+                      padding: "16px",
+                      background: "#0d1117",
+                      fontSize: "13px",
+                    }}
+
+                  >
+                    {value}
+                  </SyntaxHighlighter>
+
+
+                </div>
+              )
+            },
+          img: ({ src, alt }) => {
+            const safeSrc = safeHttpUrl(src)
+            if (!safeSrc) return null;
+            return (
+              <img
+                src={safeSrc}
+                alt={alt || "Image"}
+                referrerPolicy="no-referrer"
+                onClick={() => setLightBox(safeSrc)}
+                loading="lazy"
+                onError={(e) => e.currentTarget.remove()}
+                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-white/10 cursor-zoom-in hover:opacity-90 transition my-2"
+              />
+            )
+          }
+
+
+
+
+
+          }}
+        >
+          {content}
+        </Markdown>
+      </div>
+
+      {!isUser && (
+        <div className='flex items-center gap-1 mt-2.5'>
+          <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-slate-500 hover:text-slate-200 hover:bg-white/[0.06] active:scale-95 cursor-pointer transition-all'>
+            {copiedMsg ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
+          </button>
+          <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-slate-500 hover:text-slate-200 hover:bg-white/[0.06] active:scale-95 cursor-pointer transition-all'>
+            <RotateCcw size={15} />
+          </button>
+          <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === "up" ? null : "up")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "up" ? "text-indigo-300 bg-indigo-500/15" : "text-slate-500 hover:text-slate-200 hover:bg-white/[0.06]"}`}>
+            <ThumbsUp size={15} fill={feedback === "up" ? "currentColor" : "none"} />
+          </button>
+          <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === "down" ? null : "down")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "down" ? "text-red-300 bg-red-500/15" : "text-slate-500 hover:text-slate-200 hover:bg-white/[0.06]"}`}>
+            <ThumbsDown size={15} fill={feedback === "down" ? "currentColor" : "none"} />
+          </button>
+        </div>
+      )}
+      </div>
+      {lightBox &&
+        <div onClick={() => setLightBox(null)} className='fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out'>
+          <button
+            className='absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2'
+            onClick={() => setLightBox(null)}
+          >
+            <X />
+          </button>
+          <img
+            src={safeHttpUrl(lightBox)}
+            alt="Image preview"
+            referrerPolicy="no-referrer"
+            className="max-w-[90vw] max-h-[85vh] rounded-2xl border border-white/10 shadow-2xl object-contain"
+
+          />
+
+        </div>}
+    </motion.div>
+  )
+}
+
+export default MessageBubble
