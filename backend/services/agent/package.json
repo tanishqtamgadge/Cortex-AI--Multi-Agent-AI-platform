@@ -30,9 +30,14 @@
     "ioredis": "^5.11.1",
     "mongoose": "^9.7.3",
     "multer": "^2.2.0",
-    "nodemon": "^3.1.14",
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.19.1",
-    "pptxgenjs": "^4.0.1"
+    "pptxgenjs": "^4.0.0"
+  },
+  "overrides": {
+    "image-size": "^2.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

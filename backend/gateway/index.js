@@ -34,6 +34,10 @@ app.use(cors({
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"))
 app.use(cookieParser())
 
+app.get("/health", (req, res) => {
+    res.json({ status: "ok" })
+})
+
 // Never cache API responses, and reject cross-site state-changing calls
 // (defense in depth on top of SameSite=Strict session cookies).
 app.use("/api", (req, res, next) => {

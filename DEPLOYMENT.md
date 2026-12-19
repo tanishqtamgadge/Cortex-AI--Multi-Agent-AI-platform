@@ -14,6 +14,7 @@ single Vercel serverless application.
 1. Import the GitHub repository into Vercel.
 2. Leave the project root at the repository root.
 3. Vercel will use `vercel.json` to build `frontend` and publish `frontend/dist`.
+   The frontend requires Node.js `24.12.0` or newer.
 4. Add these Vercel environment variables:
 
    - `VITE_SERVER_URL`: the public HTTPS URL of the gateway.
@@ -48,8 +49,6 @@ Set the GitHub Actions secrets used by `.github/workflows/deploy.yml`:
 - `AUTH_SERVICE`
 - `CHAT_SERVICE`
 - `AGENT_SERVICE`
-- `S3_BUCKET`
-- `CLOUDFRONT_DISTRIBUTION_ID`
 
 ## Backend production variables
 

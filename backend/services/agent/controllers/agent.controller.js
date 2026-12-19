@@ -106,6 +106,12 @@ export const agent = async (req, res, next) => {
             await removeFile(file)
         }
 
+        if (Number.isInteger(result?.errorStatus)) {
+            return res.status(result.errorStatus).json({
+                message: result.aiResponse || "Agent request failed"
+            })
+        }
+
         await addMessage(conversationId, userId, "user", prompt).catch(() => {})
         await addMessage(conversationId, userId, "assistant", result?.aiResponse).catch(() => {})
 

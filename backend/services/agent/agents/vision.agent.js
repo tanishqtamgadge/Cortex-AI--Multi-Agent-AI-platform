@@ -6,6 +6,7 @@ import { getFromS3 } from "../utils/getFromS3.js"
 import { deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
+import { toAgentError } from "../utils/agentError.js"
 export const visionAgent=async (state) => {
 
     try {
@@ -70,10 +71,7 @@ _Link expires in 24 minutes._`
 }
     } catch (error) {
        console.error("vision agent error:", error?.message || error)
-         return {
-            ...state,
-            aiResponse:error?.data?.message || "failed to generate image"
-        }
+       return toAgentError(state, error, "failed to generate image")
     }
    
 

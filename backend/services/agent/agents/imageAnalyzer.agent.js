@@ -5,6 +5,7 @@ import fs from "fs/promises"
 import { deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
+import { toAgentError } from "../utils/agentError.js"
 export const imageAnalyzer =async (state) => {
      await checkAgentLimit(state.userId,"image")
     try {
@@ -58,11 +59,7 @@ return {
 
     } catch (error) {
        console.error("imageAnalyzer agent error:", error?.message || error)
-         return {
-            ...state,
-            aiResponse:error?.data?.message || "failed to analyze image"
-        
-}
+       return toAgentError(state, error, "failed to analyze image")
     }
     finally{
       await fs.rm(state.file.path, { force: true }).catch(() => {})

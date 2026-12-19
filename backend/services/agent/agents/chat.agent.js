@@ -4,6 +4,7 @@ import { getMemory } from "../config/memory.js"
 import { deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
+import { toAgentError } from "../utils/agentError.js"
 
 export const chatAgent = async (state) => {
 
@@ -81,14 +82,12 @@ Answer the user using only the above search results.
     return {
         ...state,
         aiResponse: response.content,
+        errorStatus: null
         
     }
     } catch (error) {
         console.error("chat agent error:", error?.message || error)
-         return {
-            ...state,
-            aiResponse:error?.data?.message || "failed to generate chat"
-        }
+        return toAgentError(state, error, "failed to generate chat")
         
     
     }

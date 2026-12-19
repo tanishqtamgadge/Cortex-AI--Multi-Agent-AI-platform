@@ -8,6 +8,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages"
 import { deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
+import { toAgentError } from "../utils/agentError.js"
 
 // Short documents are read in full (most accurate). Longer ones go
 // through proper RAG: chunk -> embed (user's Google key) -> Pinecone
@@ -114,10 +115,7 @@ Question: ${state.prompt || "Tell me about this document"}
 
    } catch (error) {
     console.error("pdfRag agent error:", error?.message || error)
-         return {
-            ...state,
-            aiResponse:error?.data?.message || "failed to analyze pdf"
-        }
+    return toAgentError(state, error, "failed to analyze pdf")
    }finally{
          try {
            if (state.file?.path && fs.existsSync(state.file.path)) {

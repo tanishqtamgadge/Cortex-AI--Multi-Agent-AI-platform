@@ -2,6 +2,7 @@ import { checkAgentLimit } from "../config/agentLimit.js"
 import { getSearchTool } from "../config/tavily.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { deductCredits } from "../utils/deductCredits.js"
+import { toAgentError } from "../utils/agentError.js"
 export const searchAgent = async (state) => {
     try {
         await checkAgentLimit(state.userId, "search")
@@ -18,10 +19,9 @@ export const searchAgent = async (state) => {
     } catch (error) {
         console.error("search agent error:", error?.message || error)
         return {
-            ...state,
+            ...toAgentError(state, error, "failed to search"),
             searchResults: [],
-            images: [],
-            aiResponse: error?.data?.message || "failed to search"
+            images: []
         }
     }
 }

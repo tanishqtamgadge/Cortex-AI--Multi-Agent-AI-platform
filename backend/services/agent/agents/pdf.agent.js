@@ -9,6 +9,7 @@ import { parseJsonLoose } from "../utils/parseJson.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { fetchGeneratedImage } from "../utils/fetchImage.js"
 import { PDFParse } from "pdf-parse"
+import { toAgentError } from "../utils/agentError.js"
 
 const parseRequestedPages = (prompt = "") => {
     const m = String(prompt).match(/(\d+)\s*-?\s*(?:pages?|pgs?)\b/i)
@@ -227,9 +228,6 @@ _Link expires in 24 hours._`,
 
     } catch (error) {
         console.error("pdf agent error:", error?.message || error)
-        return {
-            ...state,
-            aiResponse: error?.data?.message || "failed to generate pdf"
-        }
+        return toAgentError(state, error, "failed to generate pdf")
     }
 }

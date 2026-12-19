@@ -8,6 +8,7 @@ import { checkAgentLimit } from "../config/agentLimit.js"
 import { parseJsonLoose } from "../utils/parseJson.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { fetchGeneratedImage } from "../utils/fetchImage.js"
+import { toAgentError } from "../utils/agentError.js"
 
 const parseRequestedSlides = (prompt = "") => {
     const m = String(prompt).match(/(\d+)\s*-?\s*(?:slides?|pages?)\b/i)
@@ -136,9 +137,6 @@ _Link expires in 24 hours._`
 
     } catch (error) {
         console.error("ppt agent error:", error?.message || error)
-        return {
-            ...state,
-            aiResponse: error?.data?.message || "failed to generate ppt"
-        }
+        return toAgentError(state, error, "failed to generate ppt")
     }
 }

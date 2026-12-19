@@ -3,6 +3,7 @@ import { getModel } from "../config/llmModels.js"
 import { deductCredits } from "../utils/deductCredits.js"
 import { parseJsonLoose } from "../utils/parseJson.js"
 import { getUserKeys } from "../utils/userKeys.js"
+import { toAgentError } from "../utils/agentError.js"
 
 export const codingAgent=async (state) => {
 try {
@@ -148,11 +149,10 @@ ${state.prompt}
    }  
 } catch (error) {
    console.error("coding agent error:", error?.message || error)
-         return {
-            ...state,
-            aiResponse:error?.data?.message || "failed to generate code",
-            artifacts:[]
-        }
+   return {
+       ...toAgentError(state, error, "failed to generate code"),
+       artifacts:[]
+   }
 }
   
 }
