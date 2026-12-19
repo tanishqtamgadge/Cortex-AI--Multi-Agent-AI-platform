@@ -133,7 +133,11 @@ const fetchBytes = async (rawUrl, { timeout = 30000, headers = {} } = {}) => {
             continue
         }
         if (res.status < 200 || res.status >= 300) {
-            throw new Error(`Image request failed (${res.status})`)
+            const err = new Error(`Image request failed (${res.status})`)
+            err.status = res.status
+            const retryAfter = Number(res.headers?.["retry-after"])
+            if (Number.isFinite(retryAfter) && retryAfter > 0) err.retryAfterSec = retryAfter
+            throw err
         }
         const buf = Buffer.from(res.data)
         return isImageBuffer(buf) ? buf : null
@@ -194,14 +198,29 @@ const fromWikimedia = async (query) => {
     return url ? fetchBytes(url) : null
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
 const fromPollinations = async (prompt) => {
-    const safePrompt = String(prompt || "").slice(0, 500)
+    // Pollinations' free tier allows ~1 image per 45s per network and
+    // answers 402/429/503 while limited. Immediate retries always fail
+    // inside that window, so back off (honouring Retry-After when given).
+    // Keep the prompt short: very long prompts are the ones rejected.
+    const safePrompt = String(prompt || "").slice(0, 200)
     const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(safePrompt)}`
-    for (let attempt = 0; attempt < 2; attempt++) {
+    const backoff = [0, 5000, 15000, 30000]
+    for (let attempt = 0; attempt < backoff.length; attempt++) {
+        if (attempt > 0) await sleep(backoff[attempt])
         try {
             const buf = await fetchBytes(url, { timeout: 60000 })
             if (buf) return buf
-        } catch {}
+            console.error(`Pollinations attempt ${attempt + 1}: response was not a valid image`)
+        } catch (error) {
+            console.error(`Pollinations attempt ${attempt + 1} failed:`, error?.message || error)
+            const wait = error?.retryAfterSec ? Math.min(error.retryAfterSec * 1000, 45000) : null
+            if (wait && attempt < backoff.length - 1) {
+                backoff[attempt + 1] = Math.max(backoff[attempt + 1], wait)
+            }
+        }
     }
     return null
 }
@@ -209,7 +228,7 @@ const fromPollinations = async (prompt) => {
 const fromGemini = async (prompt, userKeys = {}) => {
     const key = userKeys.google
     if (!key) return null
-    for (const model of ["gemini-2.5-flash-image", "gemini-3.1-flash-image"]) {
+    for (const model of ["gemini-2.5-flash-image", "gemini-3.1-flash-image", "gemini-3-pro-image", "gemini-3.1-flash-lite-image"]) {
         try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
                 method: "POST",
@@ -227,15 +246,34 @@ const fromGemini = async (prompt, userKeys = {}) => {
                 const buf = Buffer.from(img.inlineData.data, "base64")
                 if (isImageBuffer(buf)) return buf
             }
-        } catch {}
+            if (!res.ok) {
+                console.error(`Gemini image model ${model} failed (${res.status}):`, String(data?.error?.message || "").slice(0, 200))
+            }
+        } catch (error) {
+            console.error(`Gemini image model ${model} error:`, error?.message || error)
+        }
     }
     return null
 }
 
 // Pure AI generation (used by the Vision agent): Gemini first
-// (user's own Google key), Pollinations as automatic fallback.
+// (user's own Google key), Pollinations as automatic fallback, and —
+// when both AI sources are quota/rate limited — a real stock photo
+// matching the prompt, which beats failing the request outright.
 export const generateAiImage = async (prompt, userKeys = {}) => {
-    return (await fromGemini(prompt, userKeys)) || fromPollinations(prompt)
+    const ai = (await fromGemini(prompt, userKeys)) || (await fromPollinations(prompt))
+    if (ai) return ai
+    const query = toQuery(prompt)
+    console.error(`AI image sources exhausted for "${query}" — falling back to stock photo search`)
+    for (const source of [fromUnsplash, fromPexels, fromOpenverse, fromWikimedia]) {
+        try {
+            const buf = await source(query)
+            if (buf) return buf
+        } catch (error) {
+            console.error(`stock source ${source.name} failed:`, error?.message || error)
+        }
+    }
+    return null
 }
 
 export const fetchGeneratedImage = async (prompt, userKeys = {}) => {
@@ -246,7 +284,9 @@ export const fetchGeneratedImage = async (prompt, userKeys = {}) => {
         try {
             const buf = await source(query)
             if (buf) return buf
-        } catch {}
+        } catch (error) {
+            console.error(`stock source ${source.name} failed:`, error?.message || error)
+        }
     }
     return (await fromGemini(prompt, userKeys)) || fromPollinations(prompt)
 }

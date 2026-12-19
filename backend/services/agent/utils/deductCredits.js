@@ -1,5 +1,39 @@
 import axios from "axios"
 
+// Fail fast, before any LLM/image spend, when the user cannot afford this
+// agent. Without this a 0-credit user burned a full generation and only
+// then failed at deductCredits — with the real reason hidden in the UI.
+export const assertCredits = async (userId, agent) => {
+    try {
+        const response = await axios.post(
+            `${process.env.AUTH_SERVICE}/check-credits`,
+            { userId, agent },
+            {
+                headers: { "x-internal-key": process.env.INTERNAL_API_KEY || "" },
+                timeout: 10000
+            }
+        )
+        if (!response.data?.sufficient) {
+            const error = new Error(
+                response.data?.success === false
+                    ? (response.data?.message || "Unable to check credits")
+                    : `Not enough credits. This feature needs ${response.data?.required ?? "?"} credits and you have ${response.data?.credits ?? 0}. Your free plan includes 100 credits — they are spent per generation (chat 1, PDF/PPT/image 10).`
+            )
+            error.status = 400
+            error.data = { success: false, message: error.message }
+            throw error
+        }
+        return response.data
+    } catch (error) {
+        if (error?.status && error?.data) throw error
+        console.error("assertCredits error:", error?.response?.status || error?.message || error)
+        const wrapped = new Error(error?.response?.data?.message || "Unable to check credits")
+        wrapped.status = error?.response?.status || 503
+        wrapped.data = { success: false, message: wrapped.message }
+        throw wrapped
+    }
+}
+
 export const deductCredits = async (userId, agent) => {
     try {
         const response = await axios.post(

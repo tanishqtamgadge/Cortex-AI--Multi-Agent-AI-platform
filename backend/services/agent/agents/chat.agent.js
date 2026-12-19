@@ -1,7 +1,7 @@
 import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages"
 import { getModel } from "../config/llmModels.js"
 import { getMemory } from "../config/memory.js"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { toAgentError } from "../utils/agentError.js"
@@ -13,6 +13,7 @@ export const chatAgent = async (state) => {
     try {
 
         await checkAgentLimit(state.userId,"chat")
+         await assertCredits(state.userId, "chat")
 
          const userKeys = await getUserKeys(state.userId)
          const llm = await getModel("chat", userKeys)

@@ -3,7 +3,7 @@ import { getModel } from "../config/llmModels.js"
 import { uploadToS3 } from "../utils/uploadToS3.js"
 import { generateAiImage } from "../utils/fetchImage.js"
 import { getFromS3 } from "../utils/getFromS3.js"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { toAgentError } from "../utils/agentError.js"
@@ -11,6 +11,7 @@ export const visionAgent=async (state) => {
 
     try {
         await checkAgentLimit(state.userId,"image")
+         await assertCredits(state.userId, "vision")
          const userKeys=await getUserKeys(state.userId)
          const llm=await getModel("image", userKeys)
     const res=await llm.invoke(`

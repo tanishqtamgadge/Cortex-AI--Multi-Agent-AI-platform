@@ -3,7 +3,7 @@ import { getModel } from "../config/llmModels.js"
 import { generatePdf } from "../utils/generatePdf.js"
 import { getFromS3 } from "../utils/getFromS3.js"
 import { uploadToS3 } from "../utils/uploadToS3.js"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { parseJsonLoose } from "../utils/parseJson.js"
 import { getUserKeys } from "../utils/userKeys.js"
@@ -95,6 +95,7 @@ const applyLengthCaps = (data, requestedPages, targetSections) => {
 export const pdfAgent = async (state) => {
     try {
         const rate = await checkAgentLimit(state.userId, "pdf")
+        await assertCredits(state.userId, "pdf")
         const userKeys = await getUserKeys(state.userId)
         const llm = await getModel("pdf", userKeys)
 
@@ -171,7 +172,13 @@ ${state.prompt}
                 ? `\n\nCORRECTION REQUIRED: The previous draft failed post-render layout inspection: ${validation.issues.join("; ")}. Regenerate the complete JSON fixing ALL of these issues while keeping the same topic and requested length.`
                 : ""
             const res = await llm.invoke(basePrompt + correction)
-            data = parseJsonLoose(res.content)
+            try {
+                data = parseJsonLoose(res.content)
+            } catch (parseError) {
+                validation = { issues: [`the model returned invalid JSON (${parseError.message}) — return ONLY valid JSON matching the schema, no markdown`] }
+                console.log("PDF JSON parse issue (attempt " + (attempt + 1) + "):", parseError.message)
+                continue
+            }
             // Normalize legacy/alternate layout names: images always render
             // on the left with text on the right.
             for (const s of data.sections || []) {
@@ -188,6 +195,10 @@ ${state.prompt}
             validation = await validatePdf(pdfBuffer, data, requestedPages)
             if (!validation.issues.length) break
             console.log("PDF layout validation issues (attempt " + (attempt + 1) + "):", validation.issues)
+        }
+
+        if (!data || !pdfBuffer) {
+            throw new Error(`PDF generation failed: model did not return valid JSON after retries (${validation?.issues?.join("; ") || "no output"})`)
         }
 
         await deductCredits(state.userId, "pdf")

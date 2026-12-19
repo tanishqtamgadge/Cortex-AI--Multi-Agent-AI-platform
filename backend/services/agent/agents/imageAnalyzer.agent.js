@@ -2,13 +2,14 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages"
 import { getModel } from "../config/llmModels.js"
 import fs from "fs/promises"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { toAgentError } from "../utils/agentError.js"
 export const imageAnalyzer =async (state) => {
      await checkAgentLimit(state.userId,"image")
     try {
+        await assertCredits(state.userId, "vision")
         const userKeys = await getUserKeys(state.userId)
         const llm = await getModel("imageAnalyzer", userKeys)
 

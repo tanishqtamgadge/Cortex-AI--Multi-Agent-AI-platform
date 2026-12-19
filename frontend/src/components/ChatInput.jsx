@@ -191,6 +191,9 @@ function ChatInput() {
         dispatch(setArtifacts(data.artifacts || []))
         dispatch(addMessage({ role: "assistant", content: data?.answer || "No response received.", images: data?.images }))
       }
+    } catch (error) {
+      const serverMessage = error?.response?.data?.message || error?.message
+      dispatch(addMessage({ role: "assistant", content: serverMessage ? `⚠️ ${serverMessage}` : "Something went wrong while sending your message. Please try again." }))
     } finally {
       dispatch(setIsLoading(false))
       textareaRef.current?.focus({ preventScroll: true })

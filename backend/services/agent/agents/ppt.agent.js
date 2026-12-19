@@ -3,7 +3,7 @@ import { getModel } from "../config/llmModels.js"
 import { generatePpt } from "../utils/generatePpt.js"
 import { getFromS3 } from "../utils/getFromS3.js"
 import { uploadToS3 } from "../utils/uploadToS3.js"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { parseJsonLoose } from "../utils/parseJson.js"
 import { getUserKeys } from "../utils/userKeys.js"
@@ -20,6 +20,7 @@ const parseRequestedSlides = (prompt = "") => {
 export const pptAgent = async (state) => {
     try {
         await checkAgentLimit(state.userId, "ppt")
+        await assertCredits(state.userId, "ppt")
         const userKeys = await getUserKeys(state.userId)
         const llm = await getModel("ppt", userKeys)
 
@@ -90,15 +91,25 @@ ${state.prompt}`
         let countIssue = null
         for (let attempt = 0; attempt < 2; attempt++) {
             const correction = countIssue
-                ? `\n\nCORRECTION REQUIRED: The previous draft had ${countIssue}. Regenerate the complete JSON with exactly ${contentTarget} content slides while keeping the same topic and design quality.`
+                ? `\n\nCORRECTION REQUIRED: The previous draft had ${countIssue}. Regenerate the complete JSON${contentTarget ? ` with exactly ${contentTarget} content slides` : ""} while keeping the same topic and design quality. Return ONLY valid JSON.`
                 : ""
             const res = await llm.invoke(basePrompt + correction)
-            data = parseJsonLoose(res.content)
+            try {
+                data = parseJsonLoose(res.content)
+            } catch (parseError) {
+                countIssue = `the previous draft was invalid JSON (${parseError.message})`
+                console.log("PPT JSON parse issue (attempt " + (attempt + 1) + "):", parseError.message)
+                continue
+            }
             if (!contentTarget) break
             const count = data.slides?.length || 0
             if (Math.abs(count - contentTarget) <= 1) break
             countIssue = `slide count is ${count} content slides (${count + 3} total), but the user requested approximately ${requestedTotal} slides in total (${contentTarget} content slides)`
             console.log("PPT slide-count validation issue (attempt " + (attempt + 1) + "):", countIssue)
+        }
+
+        if (!data) {
+            throw new Error(`PPT generation failed: model did not return valid JSON after retries (${countIssue || "no output"})`)
         }
 
         await deductCredits(state.userId, "ppt")
@@ -132,7 +143,16 @@ ${slidesList}
 
 📥 **[Download PPT](${downloadUrl})**
 
-_Link expires in 24 hours._`
+_Link expires in 24 hours._`,
+            artifacts: [
+                {
+                    id: Date.now(),
+                    type: "PPT",
+                    title: data.title,
+                    url: downloadUrl,
+                    files: [{ name: filename, content: "" }]
+                }
+            ]
         }
 
     } catch (error) {

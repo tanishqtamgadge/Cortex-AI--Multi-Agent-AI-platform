@@ -95,7 +95,8 @@ function Artifact() {
   const PanelContent = ({onClose}) => {
     const artifact = artifacts?.[0]
 
-    if (artifact?.type === "PDF") {
+    if (artifact?.type === "PDF" || artifact?.type === "PPT") {
+      const isPpt = artifact?.type === "PPT"
       if (collapsed && !onClose) {
         return (
           <div className='hidden lg:flex h-full border-l border-white/[0.06] bg-[#0d0f14] flex-col items-center py-4 gap-3 shrink-0'>
@@ -136,7 +137,7 @@ function Artifact() {
               <div className='flex items-center justify-center w-6 h-6 rounded-md bg-red-500/10 border border-red-500/20 shrink-0'>
                 <FileText className="text-red-400" size={12} />
               </div>
-              <div className='text-[13px] font-medium text-slate-200 truncate'>{artifact?.title}.pdf</div>
+              <div className='text-[13px] font-medium text-slate-200 truncate'>{artifact?.title}.{isPpt ? "pptx" : "pdf"}</div>
             </div>
             <div className='flex items-center gap-1 shrink-0'>
               <button
@@ -160,7 +161,17 @@ function Artifact() {
               ) : null}
             </div>
           </div>
-          {pdfUrl ? (
+          {isPpt ? (
+            <div className='flex-1 flex flex-col items-center justify-center gap-4 px-8 text-center'>
+              <FileText className="text-red-400" size={40} />
+              <p className='text-sm text-slate-300'>PPTX files can't be previewed here — download to open in PowerPoint or Google Slides.</p>
+              {pdfUrl ? (
+                <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className='inline-flex items-center gap-1.5 px-4 py-2 text-[12px] font-medium text-white bg-gradient-to-r from-indigo-500 to-violet-600 hover:opacity-90 rounded-lg transition-all no-underline'>
+                  <Download size={14} /> Download PPT
+                </a>
+              ) : null}
+            </div>
+          ) : pdfUrl ? (
             <iframe src={pdfUrl} title="PDF preview" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" className='flex-1 w-full bg-white' />
           ) : (
             <div className='flex-1 flex items-center justify-center text-xs text-slate-500'>Preview unavailable</div>
@@ -290,7 +301,7 @@ function Artifact() {
         className="lg:hidden fixed bottom-24 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[12px] font-medium shadow-lg shadow-indigo-500/20 border-none cursor-pointer transition-colors duration-150"
 
       >
-        {artifacts[0]?.type === "PDF" ? <><FileText size={13} /> View PDF</> : <><Code2 size={13} /> View Code</>}
+        {artifacts[0]?.type === "PDF" ? <><FileText size={13} /> View PDF</> : artifacts[0]?.type === "PPT" ? <><FileText size={13} /> View PPT</> : <><Code2 size={13} /> View Code</>}
       </button>
       <AnimatePresence>
         {mobileOpen && <>

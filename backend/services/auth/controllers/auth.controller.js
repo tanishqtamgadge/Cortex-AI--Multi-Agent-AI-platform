@@ -129,6 +129,32 @@ export const logOut = async (req, res) => {
     }
 }
 
+// Internal-only endpoint: lets the agent fail fast (before spending an
+// LLM/image call) when the user cannot afford the requested agent.
+export const checkCredits = async (req, res) => {
+    try {
+        const { userId, agent } = req.body || {}
+        if (typeof userId !== "string" || !OBJECT_ID.test(userId)) {
+            return res.status(400).json({ message: "Invalid user" })
+        }
+        if (typeof agent !== "string" || !Object.hasOwn(COST, agent)) {
+            return res.status(400).json({ message: "Invalid agent" })
+        }
+        const user = await User.findOne({ _id: userId }, { credits: 1 }).lean()
+        if (!user) return res.status(404).json({ message: "User not found" })
+        const requiredCredits = COST[agent]
+        return res.status(200).json({
+            success: true,
+            credits: user.credits,
+            required: requiredCredits,
+            sufficient: user.credits >= requiredCredits
+        })
+    } catch (error) {
+        console.error("checkCredits error:", error?.message || error)
+        return res.status(500).json({ message: "Unable to process request" })
+    }
+}
+
 // Internal-only endpoint: called by the agent service with the shared secret.
 export const deductCredits = async (req, res) => {
     try {

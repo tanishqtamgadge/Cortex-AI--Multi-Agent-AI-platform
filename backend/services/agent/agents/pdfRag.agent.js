@@ -5,7 +5,7 @@ import { Pinecone } from "@pinecone-database/pinecone"
 import { vectorStore } from "../config/vectorDb.js"
 import { getModel } from "../config/llmModels.js"
 import { HumanMessage, SystemMessage } from "@langchain/core/messages"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { toAgentError } from "../utils/agentError.js"
@@ -28,6 +28,7 @@ export const pdfRag=async (state)=>{
    let namespace = null
    try {
     await checkAgentLimit(state.userId,"pdf")
+      await assertCredits(state.userId, "pdf")
       const userKeys = await getUserKeys(state.userId)
       const buffer=fs.readFileSync(state.file.path)
       const pdf=new PDFParse({

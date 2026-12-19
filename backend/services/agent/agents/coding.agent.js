@@ -1,6 +1,6 @@
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getModel } from "../config/llmModels.js"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { parseJsonLoose } from "../utils/parseJson.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { toAgentError } from "../utils/agentError.js"
@@ -8,6 +8,7 @@ import { toAgentError } from "../utils/agentError.js"
 export const codingAgent=async (state) => {
 try {
    await checkAgentLimit(state.userId,"coding")
+   await assertCredits(state.userId, "coding")
    const userKeys=await getUserKeys(state.userId)
    const intentLlm=await getModel("intent", userKeys)
    const llm=await getModel("coding", userKeys)

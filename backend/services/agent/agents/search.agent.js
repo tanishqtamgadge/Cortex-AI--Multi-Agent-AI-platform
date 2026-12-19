@@ -1,11 +1,12 @@
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getSearchTool } from "../config/tavily.js"
 import { getUserKeys } from "../utils/userKeys.js"
-import { deductCredits } from "../utils/deductCredits.js"
+import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { toAgentError } from "../utils/agentError.js"
 export const searchAgent = async (state) => {
     try {
         await checkAgentLimit(state.userId, "search")
+        await assertCredits(state.userId, "search")
         const userKeys = await getUserKeys(state.userId)
         const results = await getSearchTool(userKeys).invoke({
             query: state.prompt
