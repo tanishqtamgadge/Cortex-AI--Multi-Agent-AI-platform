@@ -17,12 +17,21 @@ const COST = {
     vision: 10
 }
 
-const cookieOptions = () => ({
+const cookieOptions = () => {
+    const configuredSameSite = String(process.env.COOKIE_SAMESITE || "strict").toLowerCase()
+    const sameSite = ["strict", "lax", "none"].includes(configuredSameSite)
+        ? configuredSameSite
+        : "strict"
+
+    return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production" || process.env.COOKIE_SECURE === "true",
-    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production" ||
+        process.env.COOKIE_SECURE === "true" ||
+        sameSite === "none",
+    sameSite,
     path: "/"
-})
+    }
+}
 
 const sessionPayload = (user) => JSON.stringify({
     userId: String(user._id),

@@ -43,7 +43,7 @@ app.use((err, req, res, next) => {
     return res.status(500).json({ message: "Internal server error" })
 })
 
-app.listen(port, process.env.HOST || "127.0.0.1", () => {
+app.listen(port, process.env.HOST || "0.0.0.0", () => {
     console.log(`agent started at ${port}`)
     connectDb()
 })
