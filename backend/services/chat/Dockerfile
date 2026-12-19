@@ -1,18 +1,20 @@
-FROM node
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci --omit=dev
 
 COPY ./services/chat/package*.json ./services/chat/
-RUN cd services/chat && npm install
+RUN cd services/chat && npm ci --omit=dev
 
 COPY services/chat ./services/chat
 COPY shared ./shared
 
 WORKDIR /app/services/chat
+ENV NODE_ENV=production
+USER node
 
 EXPOSE 8002
 

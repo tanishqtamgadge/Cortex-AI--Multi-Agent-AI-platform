@@ -1,18 +1,20 @@
-FROM node
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci --omit=dev
 
 COPY ./gateway/package*.json ./gateway/
-RUN cd gateway && npm install
+RUN cd gateway && npm ci --omit=dev
 
 COPY gateway ./gateway
 COPY shared ./shared
 
 WORKDIR /app/gateway
+ENV NODE_ENV=production
+USER node
 
 EXPOSE 8000
 

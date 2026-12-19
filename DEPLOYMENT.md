@@ -3,8 +3,9 @@
 ## Recommended topology
 
 Deploy the Vite frontend to Vercel. Keep the four Express backend services
-(gateway, auth, chat, and agent) on a long-running container platform such as
-ECS, Railway, Render, or Fly.io. The backend uses service-to-service URLs,
+(gateway, auth, chat, and agent) on AWS ECS. This repository already contains
+the GitHub Actions workflow that builds and pushes the four backend images to
+ECR and forces new ECS deployments. The backend uses service-to-service URLs,
 Redis, MongoDB, S3, and local temporary files during a request; it is not a
 single Vercel serverless application.
 
@@ -19,6 +20,36 @@ single Vercel serverless application.
    - `VITE_FIREBASE_API_KEY`: the Firebase web API key.
 
 5. Add the deployed Vercel URL to Firebase Authorized Domains.
+
+6. After the backend is live, set `VITE_SERVER_URL` to the HTTPS gateway URL
+   and redeploy the frontend.
+
+## ECS backend
+
+Create four ECS services from these images:
+
+- `gateway` on port `8000` (the only public service)
+- `auth-service` on port `8001`
+- `chat-service` on port `8002`
+- `agent-service` on port `8003`
+
+Put the services in the same private network. Only the gateway should have a
+public load balancer or public security-group ingress. The gateway must reach
+the other services through private service discovery URLs.
+
+Set the GitHub Actions secrets used by `.github/workflows/deploy.yml`:
+
+- `AWS_REGION`
+- `AWS_ACCOUNT_ID`
+- `AWS_ACCESS_KEY`
+- `AWS_SECRET_ACCESS_KEY`
+- `ECS_CLUSTER`
+- `GATEWAY_SERVICE`
+- `AUTH_SERVICE`
+- `CHAT_SERVICE`
+- `AGENT_SERVICE`
+- `S3_BUCKET`
+- `CLOUDFRONT_DISTRIBUTION_ID`
 
 ## Backend production variables
 

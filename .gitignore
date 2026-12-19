@@ -65,6 +65,7 @@ firebase-adminsdk*.json
 # Docker
 # =========================
 .dockerignore
+!backend/.dockerignore
 
 # =========================
 # Misc
