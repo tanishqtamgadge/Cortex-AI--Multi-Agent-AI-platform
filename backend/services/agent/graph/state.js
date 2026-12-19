@@ -12,4 +12,4 @@ export const agentState=Annotation.Root({
     userId:Annotation(),
     file:Annotation(),
     errorStatus:Annotation()
-})  
+})
