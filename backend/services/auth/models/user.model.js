@@ -23,6 +23,15 @@ const userSchema=new mongoose.Schema({
         type:Number,
         default:10000
     },
+    // Credits used per model provider (the user's own API keys), tracked
+    // alongside the pooled balance so the profile popup can break usage
+    // down by Groq / Google / OpenRouter / Tavily.
+    providerUsage:{
+        groq:{ type:Number, default:0 },
+        google:{ type:Number, default:0 },
+        openrouter:{ type:Number, default:0 },
+        tavily:{ type:Number, default:0 }
+    },
     planExpiresAt:Date
 
 },{

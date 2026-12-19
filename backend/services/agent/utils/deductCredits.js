@@ -34,11 +34,14 @@ export const assertCredits = async (userId, agent) => {
     }
 }
 
-export const deductCredits = async (userId, agent) => {
+// provider = which of the user's own API keys this generation used
+// ("groq" | "google" | "openrouter" | "tavily"), for the per-key usage
+// breakdown in the credits popup. Auth falls back to a per-agent default.
+export const deductCredits = async (userId, agent, provider) => {
     try {
         const response = await axios.post(
             `${process.env.AUTH_SERVICE}/deduct-credits`,
-            { userId, agent },
+            provider ? { userId, agent, provider } : { userId, agent },
             {
                 headers: { "x-internal-key": process.env.INTERNAL_API_KEY || "" },
                 timeout: 10000

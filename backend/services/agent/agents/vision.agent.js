@@ -47,7 +47,7 @@ const prompt=res.content.trim()
 const buffer = await generateAiImage(prompt, userKeys)
 if (!buffer) throw new Error("Image generation failed")
 
-await deductCredits(state.userId,"vision")
+await deductCredits(state.userId,"vision", "google")
 
 const isPng = buffer[0] === 0x89 && buffer[1] === 0x50
 const isWebp = buffer.toString("ascii", 0, 4) === "RIFF"

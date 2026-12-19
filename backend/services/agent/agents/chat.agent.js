@@ -78,7 +78,7 @@ Answer the user using only the above search results.
 
 
     const response = await llm.invoke(messages)
-      await deductCredits(state.userId,"chat")
+      await deductCredits(state.userId,"chat", "groq")
    
     return {
         ...state,

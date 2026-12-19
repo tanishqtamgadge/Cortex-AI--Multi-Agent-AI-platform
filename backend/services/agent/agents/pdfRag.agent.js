@@ -106,7 +106,7 @@ Question: ${state.prompt || "Tell me about this document"}
 
 
       const response=await llm.invoke(messages)
-      await deductCredits(state.userId,"pdf")
+      await deductCredits(state.userId,"pdf", "groq")
       return {
         ...state,
         aiResponse:response.content

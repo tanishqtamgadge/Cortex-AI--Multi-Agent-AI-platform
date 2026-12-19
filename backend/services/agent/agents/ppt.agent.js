@@ -112,7 +112,7 @@ ${state.prompt}`
             throw new Error(`PPT generation failed: model did not return valid JSON after retries (${countIssue || "no output"})`)
         }
 
-        await deductCredits(state.userId, "ppt")
+        await deductCredits(state.userId, "ppt", "groq")
 
         // Visual assets (failures are non-fatal: deck still generates)
         data.coverImage = await fetchGeneratedImage(data.coverImagePrompt || `${data.title} ${data.subtitle || ""} professional presentation cover visual, premium editorial style`, userKeys)

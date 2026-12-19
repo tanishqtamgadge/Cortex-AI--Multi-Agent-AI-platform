@@ -96,7 +96,7 @@ ${state.prompt}
         ` 
         const res=await llm.invoke(prompt)
         const data=parseJsonLoose(res.content)
-        await deductCredits(state.userId,"coding")
+        await deductCredits(state.userId,"coding", "openrouter")
         
         return {
             ...state,
@@ -141,7 +141,7 @@ ${state.prompt}
         `)
 
    const data=res.content   
-   await deductCredits(state.userId,"coding")
+   await deductCredits(state.userId,"coding", "openrouter")
    
    return {
     ...state,

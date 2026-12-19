@@ -52,7 +52,7 @@ Rules:
         ]
 
 const response=await llm.invoke(messages)
- await deductCredits(state.userId,"vision")
+ await deductCredits(state.userId,"vision", "google")
 return {
     ...state,
     aiResponse:response.content

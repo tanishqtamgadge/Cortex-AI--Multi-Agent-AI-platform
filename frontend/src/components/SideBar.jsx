@@ -11,6 +11,7 @@ import logOut from '../features/logOut'
 import { setUserdata } from '../redux/userSlice'
 import { deleteConversation } from '../features/deleteConversation'
 import ApiKeySettings from './ApiKeySettings'
+import CreditsPopup from './CreditsPopup'
 import { setArtifacts, setMessages } from '../redux/messageSlice'
 import { AnimatePresence, motion } from 'motion/react'
 function SideBar() {
@@ -24,6 +25,10 @@ function SideBar() {
     const [deleting, setDeleting] = useState(false)
     const [deleteError, setDeleteError] = useState("")
     const [settingsOpen, setSettingsOpen] = useState(false)
+    const [creditsOpen, setCreditsOpen] = useState(false)
+    const sidebarTotal = Math.max(1, userData?.totalCredits ?? 1)
+    const sidebarUsed = userData?.usedCredits ?? Math.max(0, sidebarTotal - (userData?.credits ?? 0))
+    const sidebarUsedPercent = userData?.usedPercent ?? (sidebarUsed / sidebarTotal) * 100
     useEffect(() => {
         const getConv = async () => {
             const data = await getConversations()
@@ -246,13 +251,21 @@ function SideBar() {
                             </div>
                             <div className='flex-1 min-w-0'>
                                 <p className='text-[13.5px] font-semibold text-slate-100 truncate'>{userData?.name || "user"}</p>
-                                <p className='text-[11px] text-slate-500 mt-px flex items-center gap-1'>
-                                    <Coins size={11} className="text-amber-400 shrink-0" />
-                                    <span className='truncate'>{`${(userData?.credits ?? 0).toLocaleString()} / ${(userData?.totalCredits ?? 0).toLocaleString()} credits · ${userData?.usedCredits ?? Math.max(0, (userData?.totalCredits ?? 0) - (userData?.credits ?? 0))} used`}</span>
-                                </p>
-                                <div className='h-1 rounded-full bg-white/[0.07] mt-1.5 overflow-hidden'>
-                                    <div className='h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500' style={{ width: `${Math.min(100, Math.max(0, ((userData?.credits || 0) / Math.max(1, userData?.totalCredits || 1)) * 100))}%` }} />
-                                </div>
+                                <button
+                                    type='button'
+                                    onClick={() => setCreditsOpen(true)}
+                                    title='View credits used per API key'
+                                    aria-label='View credits used per API key'
+                                    className='block w-full text-left bg-transparent border-none p-0 cursor-pointer'
+                                >
+                                    <p className='text-[11px] text-slate-500 mt-px flex items-center gap-1'>
+                                        <Coins size={11} className="text-amber-400 shrink-0" />
+                                        <span className='truncate'>{`${(userData?.credits ?? 0).toLocaleString()} / ${(userData?.totalCredits ?? 0).toLocaleString()} credits · ${sidebarUsedPercent >= 10 ? sidebarUsedPercent.toFixed(1) : sidebarUsedPercent.toFixed(2)}% used`}</span>
+                                    </p>
+                                    <div className='h-1 rounded-full bg-white/[0.07] mt-1.5 overflow-hidden'>
+                                        <div className='h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500' style={{ width: `${Math.min(100, Math.max(0, sidebarUsedPercent))}%` }} />
+                                    </div>
+                                </button>
                             </div>
                             <div className='flex gap-1'>
                                 <button
@@ -343,6 +356,7 @@ function SideBar() {
         </AnimatePresence>
 
         <ApiKeySettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+        <CreditsPopup open={creditsOpen} onClose={() => setCreditsOpen(false)} />
 
         </>
     )

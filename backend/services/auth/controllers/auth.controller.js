@@ -19,6 +19,29 @@ const COST = {
     vision: 10
 }
 
+// Which of the user's own API keys each agent's cost is attributed to, for
+// the per-key usage breakdown. Callers may override with an explicit
+// provider (the agent service does, per call site).
+const PROVIDERS = ["groq", "google", "openrouter", "tavily"]
+const PROVIDER_BY_AGENT = {
+    chat: "groq",
+    search: "tavily",
+    coding: "openrouter",
+    pdf: "groq",
+    ppt: "groq",
+    vision: "google"
+}
+
+const normalizeProviderUsage = (usage, totalCredits) => {
+    const total = Math.max(1, totalCredits || 1)
+    const out = {}
+    for (const p of PROVIDERS) {
+        const used = Math.max(0, Number(usage?.[p]) || 0)
+        out[p] = { used, percent: Math.min(100, +((used / total) * 100).toFixed(2)) }
+    }
+    return out
+}
+
 const cookieOptions = () => {
     const configuredSameSite = String(process.env.COOKIE_SAMESITE || "strict").toLowerCase()
     const sameSite = ["strict", "lax", "none"].includes(configuredSameSite)
@@ -46,16 +69,23 @@ const sessionPayload = (user) => JSON.stringify({
     planExpiresAt: user.planExpiresAt
 })
 
-const publicUser = (user) => ({
-    _id: user._id,
-    name: user.name,
-    email: user.email,
-    avatar: user.avatar,
-    plan: user.plan,
-    credits: user.credits,
-    totalCredits: user.totalCredits,
-    planExpiresAt: user.planExpiresAt
-})
+const publicUser = (user) => {
+    const totalCredits = user.totalCredits ?? 0
+    const usedCredits = Math.max(0, totalCredits - (user.credits ?? 0))
+    return {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        plan: user.plan,
+        credits: user.credits,
+        totalCredits: user.totalCredits,
+        usedCredits,
+        usedPercent: totalCredits > 0 ? +((usedCredits / totalCredits) * 100).toFixed(2) : 0,
+        providerUsage: normalizeProviderUsage(user.providerUsage, totalCredits),
+        planExpiresAt: user.planExpiresAt
+    }
+}
 
 export const login = async (req, res) => {
     try {
@@ -169,10 +199,7 @@ export const getUserProfile = async (req, res) => {
         }
         const user = await User.findOne({ _id: userId }).lean()
         if (!user) return res.status(404).json({ message: "User not found" })
-        return res.status(200).json({
-            ...publicUser(user),
-            usedCredits: Math.max(0, (user.totalCredits ?? 0) - user.credits)
-        })
+        return res.status(200).json(publicUser(user))
     } catch (error) {
         console.error("getUserProfile error:", error?.message || error)
         return res.status(500).json({ message: "Unable to process request" })
@@ -182,18 +209,19 @@ export const getUserProfile = async (req, res) => {
 // Internal-only endpoint: called by the agent service with the shared secret.
 export const deductCredits = async (req, res) => {
     try {
-        const { userId, agent } = req.body || {}
+        const { userId, agent, provider } = req.body || {}
         if (typeof userId !== "string" || !OBJECT_ID.test(userId)) {
             return res.status(400).json({ message: "Invalid user" })
         }
         if (typeof agent !== "string" || !Object.hasOwn(COST, agent)) {
             return res.status(400).json({ message: "Invalid agent" })
         }
+        const providerKey = PROVIDERS.includes(provider) ? provider : PROVIDER_BY_AGENT[agent]
 
         const requiredCredits = COST[agent]
         const user = await User.findOneAndUpdate(
             { _id: userId, credits: { $gte: requiredCredits } },
-            { $inc: { credits: -requiredCredits } },
+            { $inc: { credits: -requiredCredits, [`providerUsage.${providerKey}`]: requiredCredits } },
             { new: true }
         )
 
@@ -214,7 +242,12 @@ export const deductCredits = async (req, res) => {
             }
         }
 
-        return res.status(200).json({ success: true, credits: user.credits })
+        return res.status(200).json({
+            success: true,
+            credits: user.credits,
+            provider: providerKey,
+            providerUsage: normalizeProviderUsage(user.providerUsage, user.totalCredits)
+        })
     } catch (error) {
         console.error("deductCredits error:", error?.message || error)
         return res.status(500).json({ message: "Unable to process request" })

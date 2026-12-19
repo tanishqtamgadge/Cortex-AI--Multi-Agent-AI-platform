@@ -11,7 +11,7 @@ export const searchAgent = async (state) => {
         const results = await getSearchTool(userKeys).invoke({
             query: state.prompt
         })
-        await deductCredits(state.userId, "search")
+        await deductCredits(state.userId, "search", "tavily")
         return {
             ...state,
             searchResults: results,

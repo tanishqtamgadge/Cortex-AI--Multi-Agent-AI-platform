@@ -201,7 +201,7 @@ ${state.prompt}
             throw new Error(`PDF generation failed: model did not return valid JSON after retries (${validation?.issues?.join("; ") || "no output"})`)
         }
 
-        await deductCredits(state.userId, "pdf")
+        await deductCredits(state.userId, "pdf", "groq")
 
         const filename = `pdf-${crypto.randomUUID()}.pdf`
         await uploadToS3(filename, pdfBuffer, "application/pdf")
