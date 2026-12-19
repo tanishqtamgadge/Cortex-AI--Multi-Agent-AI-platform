@@ -50,6 +50,10 @@ Set the GitHub Actions secrets used by `.github/workflows/deploy.yml`:
 - `CHAT_SERVICE`
 - `AGENT_SERVICE`
 
+Set the repository variable `ENABLE_BACKEND_DEPLOY=true` to enable the ECS
+job. Until then, CI still validates the frontend and backend without failing
+because AWS has not been configured.
+
 ## Backend production variables
 
 Copy each service's `.env.example` into the platform's secret manager. Do not

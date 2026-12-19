@@ -5,6 +5,9 @@ on:
    branches:
      - main
 
+permissions:
+  contents: read
+
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
   AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }} 
@@ -40,6 +43,8 @@ jobs:
             xargs -0 -n1 node --check
 
   deploy-backend:
+     # Enable only after the AWS/ECS secrets and services exist.
+     if: ${{ vars.ENABLE_BACKEND_DEPLOY == 'true' }}
      needs: validate
      runs-on: ubuntu-latest 
      steps:
