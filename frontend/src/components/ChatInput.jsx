@@ -6,6 +6,8 @@ import { addMessage, setArtifacts, setIsLoading, setMessages } from '../redux/me
 import { createConversation } from '../features/createConversation'
 import { addConversation, setConvTitle, setSelectedConversation } from '../redux/conversationSlice'
 import { updateConversation } from '../features/updateConversation'
+import getCurrentUser from '../features/getCurrentUser'
+import { setUserdata } from '../redux/userSlice'
 import { useRef } from 'react'
 
 const MAX_PROMPT = 20000
@@ -197,6 +199,10 @@ function ChatInput() {
     } finally {
       dispatch(setIsLoading(false))
       textareaRef.current?.focus({ preventScroll: true })
+      // Refresh the real credit balance/profile so the sidebar updates
+      // immediately after a generation instead of showing login-time values.
+      const freshUser = await getCurrentUser().catch(() => null)
+      if (freshUser) dispatch(setUserdata(freshUser))
     }
   }
 

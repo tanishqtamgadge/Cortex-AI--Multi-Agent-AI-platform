@@ -248,7 +248,7 @@ function SideBar() {
                                 <p className='text-[13.5px] font-semibold text-slate-100 truncate'>{userData?.name || "user"}</p>
                                 <p className='text-[11px] text-slate-500 mt-px flex items-center gap-1'>
                                     <Coins size={11} className="text-amber-400 shrink-0" />
-                                    <span className='truncate'>{`${userData?.credits ?? 0} credits · ${userData?.plan ? userData.plan.charAt(0).toUpperCase() + userData.plan.slice(1) : "Free"} plan`}</span>
+                                    <span className='truncate'>{`${(userData?.credits ?? 0).toLocaleString()} / ${(userData?.totalCredits ?? 0).toLocaleString()} credits · ${userData?.usedCredits ?? Math.max(0, (userData?.totalCredits ?? 0) - (userData?.credits ?? 0))} used`}</span>
                                 </p>
                                 <div className='h-1 rounded-full bg-white/[0.07] mt-1.5 overflow-hidden'>
                                     <div className='h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500' style={{ width: `${Math.min(100, Math.max(0, ((userData?.credits || 0) / Math.max(1, userData?.totalCredits || 1)) * 100))}%` }} />

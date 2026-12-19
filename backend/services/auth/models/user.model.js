@@ -12,13 +12,16 @@ const userSchema=new mongoose.Schema({
         type:String,
         default:"free"
     },
+    // BYOK usage allowance: users bring their own free model keys, so this
+    // is a generous metering pool (deducted per generation, see COST in the
+    // auth controller), not a hard 100-credit cap that blocks the app.
     credits:{
         type:Number,
-        default:100
+        default:10000
     },
     totalCredits:{
         type:Number,
-        default:100
+        default:10000
     },
     planExpiresAt:Date
 

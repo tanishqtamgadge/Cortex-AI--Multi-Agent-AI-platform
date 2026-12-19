@@ -17,7 +17,7 @@ export const assertCredits = async (userId, agent) => {
             const error = new Error(
                 response.data?.success === false
                     ? (response.data?.message || "Unable to check credits")
-                    : `Not enough credits. This feature needs ${response.data?.required ?? "?"} credits and you have ${response.data?.credits ?? 0}. Your free plan includes 100 credits — they are spent per generation (chat 1, PDF/PPT/image 10).`
+                    : `Not enough credits. This feature needs ${response.data?.required ?? "?"} credits and you have ${response.data?.credits ?? 0} left of ${response.data?.totalCredits ?? "your allowance"}. Credits are deducted per generation using your own model keys (chat 1, search 5, coding/PDF/PPT/image 10).`
             )
             error.status = 400
             error.data = { success: false, message: error.message }

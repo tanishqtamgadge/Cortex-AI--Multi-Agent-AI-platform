@@ -8,6 +8,8 @@ const SESSION_TTL = 7 * 24 * 60 * 60
 const OBJECT_ID = /^[a-f0-9]{24}$/i
 const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+// Credits deducted per successful generation, by agent/model used.
+// (A search request costs 5 for search + 1 for the chat answer = 6 total.)
 const COST = {
     chat: 1,
     search: 5,
@@ -140,17 +142,39 @@ export const checkCredits = async (req, res) => {
         if (typeof agent !== "string" || !Object.hasOwn(COST, agent)) {
             return res.status(400).json({ message: "Invalid agent" })
         }
-        const user = await User.findOne({ _id: userId }, { credits: 1 }).lean()
+        const user = await User.findOne({ _id: userId }, { credits: 1, totalCredits: 1 }).lean()
         if (!user) return res.status(404).json({ message: "User not found" })
         const requiredCredits = COST[agent]
         return res.status(200).json({
             success: true,
             credits: user.credits,
+            totalCredits: user.totalCredits,
+            usedCredits: Math.max(0, (user.totalCredits ?? 0) - user.credits),
             required: requiredCredits,
             sufficient: user.credits >= requiredCredits
         })
     } catch (error) {
         console.error("checkCredits error:", error?.message || error)
+        return res.status(500).json({ message: "Unable to process request" })
+    }
+}
+
+// Internal-only endpoint: fresh profile (incl. real credit balance) from
+// MongoDB, so the sidebar never shows the stale login-time session cache.
+export const getUserProfile = async (req, res) => {
+    try {
+        const { userId } = req.body || {}
+        if (typeof userId !== "string" || !OBJECT_ID.test(userId)) {
+            return res.status(400).json({ message: "Invalid user" })
+        }
+        const user = await User.findOne({ _id: userId }).lean()
+        if (!user) return res.status(404).json({ message: "User not found" })
+        return res.status(200).json({
+            ...publicUser(user),
+            usedCredits: Math.max(0, (user.totalCredits ?? 0) - user.credits)
+        })
+    } catch (error) {
+        console.error("getUserProfile error:", error?.message || error)
         return res.status(500).json({ message: "Unable to process request" })
     }
 }
