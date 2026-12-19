@@ -75,3 +75,7 @@ tmp/
 backend/services/agent/temp/
 backend/**/temp/
 backend/**/uploads/
+.vercel
+.env*
+!.env.example
+!**/.env.example
