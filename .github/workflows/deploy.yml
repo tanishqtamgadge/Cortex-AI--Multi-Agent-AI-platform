@@ -25,6 +25,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Build frontend
+        env:
+          # CI only verifies the bundle; production values belong in Vercel.
+          VITE_SERVER_URL: https://ci.invalid
+          VITE_FIREBASE_API_KEY: ci-placeholder
         run: |
           npm ci --prefix frontend
           npm run build --prefix frontend
