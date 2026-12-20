@@ -112,8 +112,6 @@ ${state.prompt}`
             throw new Error(`PPT generation failed: model did not return valid JSON after retries (${countIssue || "no output"})`)
         }
 
-        await deductCredits(state.userId, "ppt", "groq")
-
         // Visual assets (failures are non-fatal: deck still generates)
         data.coverImage = await fetchGeneratedImage(data.coverImagePrompt || `${data.title} ${data.subtitle || ""} professional presentation cover visual, premium editorial style`, userKeys)
         const imageSlides = (data.slides || []).filter(s => s.imagePrompt).slice(0, 3)
@@ -129,6 +127,9 @@ ${state.prompt}`
         await uploadToS3(filename, buffer, "application/vnd.openxmlformats-officedocument.presentationml.presentation")
         const downloadUrl = await getFromS3(filename, 24 * 60 * 60)
 
+        // Charge only once the deck is actually delivered (uploaded).
+        await deductCredits(state.userId, "ppt", "groq")
+
         const slidesList = (data.slides || []).map((s, i) => `${i + 1}. **${s.title}**${s.points?.[0] ? ` — ${s.points[0]}` : ""}`).join("\n")
 
         return {
@@ -141,15 +142,16 @@ ${data.subtitle ? `\n_${data.subtitle}_\n` : ""}
 
 ${slidesList}
 
-📥 **[Download PPT](${downloadUrl})**
+📥 **[Download PPT](cortex-file://${filename})**
 
-_Link expires in 24 hours._`,
+`,
             artifacts: [
                 {
                     id: Date.now(),
                     type: "PPT",
                     title: data.title,
                     url: downloadUrl,
+                    fileKey: filename,
                     files: [{ name: filename, content: "" }]
                 }
             ]

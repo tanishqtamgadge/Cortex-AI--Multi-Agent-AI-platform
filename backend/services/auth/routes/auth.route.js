@@ -1,5 +1,5 @@
 import express from "express"
-import { checkCredits, deductCredits, getUserProfile, login, logOut } from "../controllers/auth.controller.js"
+import { checkCredits, deductCredits, getUserProfile, login, logOut, refundCredits } from "../controllers/auth.controller.js"
 import { requireInternalAuth } from "../../../shared/security/internalAuth.js"
 
 const router = express.Router()
@@ -13,5 +13,6 @@ router.post("/logout", logOut)
 router.post("/deduct-credits", deductCredits)
 router.post("/check-credits", checkCredits)
 router.post("/user-profile", getUserProfile)
+router.post("/refund-credits", refundCredits)
 
 export default router

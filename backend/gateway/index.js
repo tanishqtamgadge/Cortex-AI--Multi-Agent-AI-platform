@@ -86,7 +86,9 @@ const CHAT_ALLOWED = (req) =>
 
 const AGENT_ALLOWED = (req) =>
     (req.method === "POST" && req.path === "/chat") ||
-    ((req.method === "GET" || req.method === "PUT") && req.path === "/settings/api-keys")
+    ((req.method === "GET" || req.method === "PUT") && req.path === "/settings/api-keys") ||
+    (req.method === "POST" && req.path === "/settings/api-keys/test") ||
+    (req.method === "GET" && req.path === "/file-url")
 
 app.use("/api/auth", loginGuard, onlyAllowed(AUTH_ALLOWED), authProxy)
 app.use("/api/chat", protect, userLimit, onlyAllowed(CHAT_ALLOWED), chatProxy)

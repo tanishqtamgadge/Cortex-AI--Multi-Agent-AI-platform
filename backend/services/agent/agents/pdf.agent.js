@@ -201,12 +201,13 @@ ${state.prompt}
             throw new Error(`PDF generation failed: model did not return valid JSON after retries (${validation?.issues?.join("; ") || "no output"})`)
         }
 
-        await deductCredits(state.userId, "pdf", "groq")
-
         const filename = `pdf-${crypto.randomUUID()}.pdf`
         await uploadToS3(filename, pdfBuffer, "application/pdf")
 
         const downloadUrl = await getFromS3(filename, 24 * 60 * 60)
+
+        // Charge only once the file is actually delivered (uploaded).
+        await deductCredits(state.userId, "pdf", "groq")
 
         const sectionsList = (data.sections || []).map((s, i) => `${i + 1}. **${s.heading}**`).join("\n")
         const pageCount = validation?.pages
@@ -223,15 +224,16 @@ ${sectionsList}
 
 Open the **preview panel** to read it right here, or download it directly:
 
-📥 **[Download PDF](${downloadUrl})**
+📥 **[Download PDF](cortex-file://${filename})**
 
-_Link expires in 24 hours._`,
+`,
             artifacts: [
                 {
                     id: Date.now(),
                     type: "PDF",
                     title: data.title,
                     url: downloadUrl,
+                    fileKey: filename,
                     files: [{ name: filename, content: "" }]
                 }
             ]

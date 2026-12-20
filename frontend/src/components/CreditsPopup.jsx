@@ -117,8 +117,25 @@ function CreditsPopup({ open, onClose }) {
                             })}
                         </div>
 
+                        {Array.isArray(userData.recentTransactions) && userData.recentTransactions.length > 0 && (
+                            <div className='mt-5'>
+                                <p className='text-[12px] font-medium text-slate-300 mb-2'>Recent usage</p>
+                                <div className='flex flex-col gap-1.5'>
+                                    {userData.recentTransactions.map((t, i) => (
+                                        <div key={i} className='flex items-center justify-between gap-2 text-[11px] rounded-lg bg-white/[0.03] border border-white/[0.05] px-3 py-1.5'>
+                                            <span className='text-slate-300 capitalize'>{t.agent} <span className='text-slate-500 normal-case'>· {t.provider}</span></span>
+                                            <span className={t.type === "refund" ? "text-emerald-400" : "text-red-300"}>
+                                                {t.type === "refund" ? `+${t.credits} refunded` : `-${t.credits}`}
+                                                <span className='text-slate-600 ml-2'>{new Date(t.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         <p className='mt-4 text-[10px] leading-relaxed text-slate-600'>
-                            Per-key usage is tracked per generation from now on; the total used includes activity from before per-key tracking.
+                            Per-key usage is tracked per generation from now on; the total used includes activity from before per-key tracking. Credits are charged only once a file is delivered.
                         </p>
                     </motion.div>
                 </motion.div>

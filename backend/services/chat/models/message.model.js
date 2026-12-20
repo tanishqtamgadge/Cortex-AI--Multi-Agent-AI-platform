@@ -12,6 +12,8 @@ const artifactSchema=new mongoose.Schema({
     type:String,
     title:String,
     url:String,
+    // Permanent S3 key (signed URLs expire; a fresh one is minted on read)
+    fileKey:String,
     files:[fileSchema],
 
 },{

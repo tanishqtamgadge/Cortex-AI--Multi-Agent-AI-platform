@@ -4,13 +4,17 @@ function LoadingAnimation() {
 
     const Thinking_Lables = ["Thinking", "Analyzing", "Reasoning", "Generating"]
     const [labelIndex, setLabelIndex] = useState(0)
+    const [seconds, setSeconds] = useState(0)
 
     useEffect(() => {
         const interval = setInterval(() => {
             setLabelIndex((prev) => (prev + 1) % Thinking_Lables.length)
         }, 1800)
-        return () => clearInterval(interval)
+        const ticker = setInterval(() => setSeconds((s) => s + 1), 1000)
+        return () => { clearInterval(interval); clearInterval(ticker) }
     }, [])
+
+    const stepLabel = seconds < 3 ? "Sending" : seconds < 10 ? "Model working" : seconds < 25 ? "Generating" : "Large files can take a minute"
 
     const label = Thinking_Lables[labelIndex]
 
@@ -76,6 +80,7 @@ function LoadingAnimation() {
                     </motion.div>
                 </AnimatePresence>
             </div>
+            <span className='text-[11px] text-slate-600 shrink-0'>{stepLabel} · {seconds}s</span>
 
         </div>
     )

@@ -1,4 +1,4 @@
-import { Code2, FileText, Globe, ImageIcon, MessageSquare, Mic, MicOff, Paperclip, Presentation, Send, X, Zap } from 'lucide-react'
+import { Code2, FileText, Globe, ImageIcon, MessageSquare, Mic, MicOff, Paperclip, Presentation, Send, Square, X, Zap } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import sendMessage from '../features/sendMessage'
 import { useDispatch, useSelector } from 'react-redux'
@@ -22,6 +22,7 @@ function ChatInput() {
   const [selectedFile, setSelectedFile] = useState(null)
   const [listening, setListening] = useState(false)
   const recognitionRef = useRef(null)
+  const abortRef = useRef(null)
   const fileRef = useRef(null)
   const textareaRef = useRef(null)
   const [micHint, setMicHint] = useState("")
@@ -185,8 +186,10 @@ function ChatInput() {
     if (fileRef.current) fileRef.current.value = ""
     dispatch(setIsLoading(true))
 
+    const controller = new AbortController()
+    abortRef.current = controller
     try {
-      const data = await sendMessage(formData)
+      const data = await sendMessage(formData, controller.signal)
       if (!data) {
         dispatch(addMessage({ role: "assistant", content: "Something went wrong while sending your message. Please try again." }))
       } else {
@@ -194,9 +197,15 @@ function ChatInput() {
         dispatch(addMessage({ role: "assistant", content: data?.answer || "No response received.", images: data?.images }))
       }
     } catch (error) {
-      const serverMessage = error?.response?.data?.message || error?.message
-      dispatch(addMessage({ role: "assistant", content: serverMessage ? `⚠️ ${serverMessage}` : "Something went wrong while sending your message. Please try again." }))
+      const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError" || error?.message === "canceled"
+      if (cancelled) {
+        dispatch(addMessage({ role: "assistant", content: "⏹ Generation stopped." }))
+      } else {
+        const serverMessage = error?.response?.data?.message || error?.message
+        dispatch(addMessage({ role: "assistant", content: serverMessage ? `⚠️ ${serverMessage}` : "Something went wrong while sending your message. Please try again." }))
+      }
     } finally {
+      abortRef.current = null
       dispatch(setIsLoading(false))
       textareaRef.current?.focus({ preventScroll: true })
       // Refresh the real credit balance/profile so the sidebar updates
@@ -386,14 +395,26 @@ function ChatInput() {
             </button>
             {micHint && <span className='text-[11px] text-amber-400 ml-1'>{micHint}</span>}
           </div>
-          <button
-            type='button'
-            aria-label='Send message'
-            disabled={!value.trim() || isLoading}
-            onClick={handleSendMessage}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim() ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}>
-          <Send size={15} />
-        </button>
+          {isLoading ? (
+            <button
+              type='button'
+              aria-label='Stop generating'
+              title='Stop generating'
+              onClick={() => abortRef.current?.abort()}
+              className="flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 bg-red-500/90 hover:bg-red-500 text-white"
+            >
+              <Square size={13} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              type='button'
+              aria-label='Send message'
+              disabled={!value.trim()}
+              onClick={handleSendMessage}
+              className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim() ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}>
+            <Send size={15} />
+          </button>
+          )}
       </div>
     </div>
     </div >

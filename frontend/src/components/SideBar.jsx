@@ -12,6 +12,8 @@ import { setUserdata } from '../redux/userSlice'
 import { deleteConversation } from '../features/deleteConversation'
 import ApiKeySettings from './ApiKeySettings'
 import CreditsPopup from './CreditsPopup'
+import ApiKeyOnboarding, { onboardingDismissedKey } from './ApiKeyOnboarding'
+import { getApiKeyStatus } from '../features/apiKeySettings'
 import { setArtifacts, setMessages } from '../redux/messageSlice'
 import { AnimatePresence, motion } from 'motion/react'
 function SideBar() {
@@ -26,6 +28,7 @@ function SideBar() {
     const [deleteError, setDeleteError] = useState("")
     const [settingsOpen, setSettingsOpen] = useState(false)
     const [creditsOpen, setCreditsOpen] = useState(false)
+    const [onboardingOpen, setOnboardingOpen] = useState(false)
     const sidebarTotal = Math.max(1, userData?.totalCredits ?? 1)
     const sidebarUsed = userData?.usedCredits ?? Math.max(0, sidebarTotal - (userData?.credits ?? 0))
     const sidebarUsedPercent = userData?.usedPercent ?? (sidebarUsed / sidebarTotal) * 100
@@ -36,6 +39,23 @@ function SideBar() {
         }
         getConv()
     }, [userData?._id])
+
+    // First-run setup: prompt for the required Groq key until it is saved
+    // (or the user dismisses it for this browser/account).
+    useEffect(() => {
+        if (!userData?._id) return
+        let dismissed = false
+        try { dismissed = localStorage.getItem(onboardingDismissedKey(userData._id)) === "1" } catch {}
+        if (dismissed) return
+        getApiKeyStatus().then((data) => {
+            if (data && !data.groq?.set) setOnboardingOpen(true)
+        })
+    }, [userData?._id])
+
+    const dismissOnboarding = () => {
+        setOnboardingOpen(false)
+        try { localStorage.setItem(onboardingDismissedKey(userData?._id), "1") } catch {}
+    }
 
     const handleCreateConversation = async () => {
         const data = await createConversation()
@@ -357,6 +377,7 @@ function SideBar() {
 
         <ApiKeySettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
         <CreditsPopup open={creditsOpen} onClose={() => setCreditsOpen(false)} />
+        <ApiKeyOnboarding open={onboardingOpen} onClose={dismissOnboarding} />
 
         </>
     )

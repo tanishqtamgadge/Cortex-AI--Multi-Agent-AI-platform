@@ -94,3 +94,51 @@ export const updateApiKeys = async (req, res) => {
         return serverError(res, error, "updateApiKeys")
     }
 }
+
+// Validate a key against its provider (models/list ping). The key is never
+// echoed back or logged; if no key is supplied, the saved one is tested.
+export const testApiKey = async (req, res) => {
+    try {
+        const userId = getUserId(req)
+        if (!userId) return res.status(401).json({ message: "Unauthorized" })
+        const provider = req.body?.provider
+        if (!Object.hasOwn(FIELDS, provider)) {
+            return res.status(400).json({ message: "Unknown provider." })
+        }
+
+        let key = typeof req.body?.key === "string" ? req.body.key.trim() : ""
+        if (!key) {
+            const doc = await UserApiKey.findOne({ userId }).lean()
+            key = safeDecrypt(doc?.[FIELDS[provider]]) || ""
+        }
+        if (!key || !KEY_PATTERN.test(key)) {
+            return res.status(200).json({ ok: false, message: "Paste a key first, then test it." })
+        }
+
+        const timeout = AbortSignal.timeout(15000)
+        let response
+        if (provider === "groq") {
+            response = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${key}` }, signal: timeout })
+        } else if (provider === "google") {
+            response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, { signal: timeout })
+        } else if (provider === "openrouter") {
+            response = await fetch("https://openrouter.ai/api/v1/models", { headers: { Authorization: `Bearer ${key}` }, signal: timeout })
+        } else {
+            response = await fetch("https://api.tavily.com/search", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ api_key: key, query: "test", max_results: 1, include_answer: false }),
+                signal: timeout
+            })
+        }
+        const ok = response.ok
+        return res.status(200).json({
+            ok,
+            status: response.status,
+            message: ok ? "Key works ✓" : `Provider returned ${response.status} — check the key, its permissions, or its free-tier quota.`
+        })
+    } catch (error) {
+        console.error("testApiKey error:", error?.name, error?.message || error)
+        return res.status(200).json({ ok: false, message: "Could not reach the provider. Check your connection and try again." })
+    }
+}

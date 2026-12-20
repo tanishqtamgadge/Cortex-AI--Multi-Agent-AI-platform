@@ -1,6 +1,6 @@
 import { Check, Copy, ExternalLink, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
-import React from 'react'
-import { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { getSignedFileUrl, fileToken } from '../features/fileUrl'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -15,6 +15,25 @@ function MessageBubble({ role, content, images }) {
   const [copiedMsg, setCopiedMsg] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
+  // Generated files are stored as cortex-file://<key> tokens (signed URLs
+  // expire). Resolve them to fresh signed URLs before rendering, so old
+  // conversations keep working forever.
+  const tokenKeys = useMemo(() => [...new Set([...String(content || "").matchAll(/cortex-file:\/\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]))], [content])
+  const [signedMap, setSignedMap] = useState({})
+  useEffect(() => {
+    if (!tokenKeys.length) return
+    let cancelled = false
+    Promise.all(tokenKeys.map(async (k) => [k, await getSignedFileUrl(k)]))
+      .then((entries) => { if (!cancelled) setSignedMap(Object.fromEntries(entries)) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [tokenKeys])
+  const resolvedContent = useMemo(() => {
+    let out = String(content || "")
+    for (const k of tokenKeys) out = out.split(fileToken(k)).join(signedMap[k] || "")
+    return out
+  }, [content, tokenKeys, signedMap])
+
   const copyCode = async (code) => {
     await navigator.clipboard.writeText(code)
     setCopiedCode(code)
@@ -25,7 +44,7 @@ function MessageBubble({ role, content, images }) {
 
   const copyAnswer = async () => {
     try {
-      await navigator.clipboard.writeText(content || "")
+      await navigator.clipboard.writeText(resolvedContent || "")
       setCopiedMsg(true)
       setTimeout(() => setCopiedMsg(false), 2000)
     } catch {}
@@ -228,7 +247,7 @@ function MessageBubble({ role, content, images }) {
 
           }}
         >
-          {content}
+          {resolvedContent}
         </Markdown>
       </div>
 

@@ -37,6 +37,22 @@ export const assertCredits = async (userId, agent) => {
 // provider = which of the user's own API keys this generation used
 // ("groq" | "google" | "openrouter" | "tavily"), for the per-key usage
 // breakdown in the credits popup. Auth falls back to a per-agent default.
+// Best-effort undo of a deduction (e.g. upload failed after charging).
+// Never throws into the caller — the original delivery error matters more.
+export const refundCredits = async (userId, agent, provider, reason) => {
+    try {
+        const response = await axios.post(
+            `${process.env.AUTH_SERVICE}/refund-credits`,
+            { userId, agent, provider, reason: reason ? String(reason).slice(0, 120) : "delivery failed after deduction" },
+            { headers: { "x-internal-key": process.env.INTERNAL_API_KEY || "" }, timeout: 10000 }
+        )
+        return Boolean(response.data?.success)
+    } catch (error) {
+        console.error("refundCredits error:", error?.response?.status || error?.message || error)
+        return false
+    }
+}
+
 export const deductCredits = async (userId, agent, provider) => {
     try {
         const response = await axios.post(

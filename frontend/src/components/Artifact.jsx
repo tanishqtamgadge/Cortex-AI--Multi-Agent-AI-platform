@@ -1,9 +1,10 @@
 import { Check, Code2, Copy, Download, Eye, FileText, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { AnimatePresence, easeInOut, motion } from "motion/react"
-import Editor from '@monaco-editor/react';
 import { safePdfUrl } from '../utils/url'
+import { getSignedFileUrl } from '../features/fileUrl'
+const Editor = lazy(() => import('@monaco-editor/react'));
 function Artifact() {
   const [collapsed, setCollapsed] = useState(false)
   const { artifacts } = useSelector(state => state.message)
@@ -11,6 +12,15 @@ function Artifact() {
   const [activeFile, setActiveFile] = useState(0)
   const [copied, setCopied] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [freshFileUrl, setFreshFileUrl] = useState("")
+  const artifactFileKey = artifacts?.[0]?.fileKey
+  useEffect(() => {
+    setFreshFileUrl("")
+    if (!artifactFileKey) return
+    let cancelled = false
+    getSignedFileUrl(artifactFileKey).then((url) => { if (!cancelled) setFreshFileUrl(url) })
+    return () => { cancelled = true }
+  }, [artifactFileKey])
   if (artifacts.length == 0) return;
 
 
@@ -116,7 +126,7 @@ function Artifact() {
         )
       }
 
-      const pdfUrl = safePdfUrl(artifact?.url)
+      const pdfUrl = freshFileUrl || safePdfUrl(artifact?.url)
 
       const copyPdfLink = async () => {
         if (!pdfUrl) return
@@ -256,13 +266,15 @@ function Artifact() {
                 transition={{ duration: 0.5 }}
                 className='w-full h-full'
               >
-                <Editor
-                  theme='vs-dark'
-                  language={detectLanguage(file?.name)}
-                  value={file?.content}
-                  options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13, wordWrap: "on", automaticLayout: true, scrollBeyondLastLine: false, padding: { top: 16 }, lineNumbers: "on", renderLineHighlight: "none" }}
+                <Suspense fallback={<div className='flex items-center justify-center h-full text-xs text-slate-500'>Loading editor…</div>}>
+                  <Editor
+                    theme='vs-dark'
+                    language={detectLanguage(file?.name)}
+                    value={file?.content}
+                    options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13, wordWrap: "on", automaticLayout: true, scrollBeyondLastLine: false, padding: { top: 16 }, lineNumbers: "on", renderLineHighlight: "none" }}
 
-                />
+                  />
+                </Suspense>
 
               </motion.div>
             }

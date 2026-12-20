@@ -71,7 +71,15 @@ const sanitizeArtifacts = (artifacts) => {
             }
         }
 
-        clean.push({ id, type, title, url, files })
+        // Preserve the permanent S3 key so expired signed URLs in old
+        // conversations can be re-signed on read instead of dying.
+        let fileKey = ""
+        if (artifact.fileKey !== undefined && artifact.fileKey !== null && artifact.fileKey !== "") {
+            if (typeof artifact.fileKey !== "string" || !/^[A-Za-z0-9._-]+$/.test(artifact.fileKey) || artifact.fileKey.includes("..")) return null
+            fileKey = artifact.fileKey.slice(0, 200)
+        }
+
+        clean.push({ id, type, title, url, fileKey, files })
     }
     return clean
 }

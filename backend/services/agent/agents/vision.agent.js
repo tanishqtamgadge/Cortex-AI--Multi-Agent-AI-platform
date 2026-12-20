@@ -47,8 +47,6 @@ const prompt=res.content.trim()
 const buffer = await generateAiImage(prompt, userKeys)
 if (!buffer) throw new Error("Image generation failed")
 
-await deductCredits(state.userId,"vision", "google")
-
 const isPng = buffer[0] === 0x89 && buffer[1] === 0x50
 const isWebp = buffer.toString("ascii", 0, 4) === "RIFF"
 const ext = isPng ? "png" : isWebp ? "webp" : "jpg"
@@ -56,7 +54,9 @@ const mime = isPng ? "image/png" : isWebp ? "image/webp" : "image/jpeg"
 const filename=`image-${crypto.randomUUID()}.${ext}`
 
 await uploadToS3(filename,buffer,mime)
-const downloadUrl=await getFromS3(filename,24*60)
+
+// Charge only once the image is actually delivered (uploaded).
+await deductCredits(state.userId,"vision", "google")
 
 return {
     ...state,
@@ -64,11 +64,9 @@ return {
 
 ## ${state.prompt}
 
-![Generated Image](${downloadUrl})
+![Generated Image](cortex-file://${filename})
 
-📥 **[Download Image](${downloadUrl})**
-
-_Link expires in 24 minutes._`
+📥 **[Download Image](cortex-file://${filename})**`
 }
     } catch (error) {
        console.error("vision agent error:", error?.message || error)

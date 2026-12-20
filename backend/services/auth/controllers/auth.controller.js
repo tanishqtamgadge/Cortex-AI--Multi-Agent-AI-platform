@@ -2,6 +2,7 @@ import crypto from "node:crypto"
 import { getAuth } from "firebase-admin/auth"
 import { app } from "../config/firebase.js"
 import User from "../models/user.model.js"
+import CreditLedger from "../models/creditLedger.model.js"
 import redis from "../../../shared/redis/redis.js"
 
 const SESSION_TTL = 7 * 24 * 60 * 60
@@ -199,10 +200,43 @@ export const getUserProfile = async (req, res) => {
         }
         const user = await User.findOne({ _id: userId }).lean()
         if (!user) return res.status(404).json({ message: "User not found" })
-        return res.status(200).json(publicUser(user))
+        const recentTransactions = await CreditLedger.find({ userId })
+            .sort({ createdAt: -1 })
+            .limit(10)
+            .lean()
+            .catch(() => [])
+        return res.status(200).json({
+            ...publicUser(user),
+            recentTransactions: recentTransactions.map((t) => ({
+                agent: t.agent,
+                provider: t.provider,
+                credits: t.credits,
+                type: t.type,
+                createdAt: t.createdAt
+            }))
+        })
     } catch (error) {
         console.error("getUserProfile error:", error?.message || error)
         return res.status(500).json({ message: "Unable to process request" })
+    }
+}
+
+const syncSession = async (user) => {
+    try {
+        const sessionId = await redis.get(`user-session-${user._id}`)
+        if (sessionId && SESSION_ID.test(sessionId)) {
+            const sessionKey = `session-${sessionId}`
+            const ttl = await redis.ttl(sessionKey)
+            if (ttl > 0) await redis.set(sessionKey, sessionPayload(user), "EX", ttl)
+        }
+    } catch {}
+}
+
+const writeLedger = async (entry) => {
+    try {
+        await CreditLedger.create(entry)
+    } catch (error) {
+        console.error("credit ledger write failed:", error?.message || error)
     }
 }
 
@@ -232,15 +266,11 @@ export const deductCredits = async (req, res) => {
                 : res.status(404).json({ message: "User not found" })
         }
 
-        // Keep the cached session in sync without extending its lifetime.
-        const sessionId = await redis.get(`user-session-${user._id}`)
-        if (sessionId && SESSION_ID.test(sessionId)) {
-            const sessionKey = `session-${sessionId}`
-            const ttl = await redis.ttl(sessionKey)
-            if (ttl > 0) {
-                await redis.set(sessionKey, sessionPayload(user), "EX", ttl)
-            }
-        }
+        await syncSession(user)
+        await writeLedger({
+            userId: String(user._id), agent, provider: providerKey,
+            credits: requiredCredits, type: "deduct", balanceAfter: user.credits
+        })
 
         return res.status(200).json({
             success: true,
@@ -250,6 +280,44 @@ export const deductCredits = async (req, res) => {
         })
     } catch (error) {
         console.error("deductCredits error:", error?.message || error)
+        return res.status(500).json({ message: "Unable to process request" })
+    }
+}
+
+// Internal-only endpoint: undo a deduction when a charged generation
+// fails after the charge (e.g. S3 upload fails). Pool and the per-provider
+// counter are both restored and the refund is written to the ledger.
+export const refundCredits = async (req, res) => {
+    try {
+        const { userId, agent, provider, reason } = req.body || {}
+        if (typeof userId !== "string" || !OBJECT_ID.test(userId)) {
+            return res.status(400).json({ message: "Invalid user" })
+        }
+        if (typeof agent !== "string" || !Object.hasOwn(COST, agent)) {
+            return res.status(400).json({ message: "Invalid agent" })
+        }
+        const providerKey = PROVIDERS.includes(provider) ? provider : PROVIDER_BY_AGENT[agent]
+        const amount = COST[agent]
+        const user = await User.findOneAndUpdate(
+            { _id: userId },
+            { $inc: { credits: amount, [`providerUsage.${providerKey}`]: -amount } },
+            { new: true }
+        )
+        if (!user) return res.status(404).json({ message: "User not found" })
+        // providerUsage must never go negative after a refund race
+        const usage = user.providerUsage?.[providerKey] ?? 0
+        if (usage < 0) {
+            await User.updateOne({ _id: user._id }, { $set: { [`providerUsage.${providerKey}`]: 0 } })
+        }
+        await syncSession(user)
+        await writeLedger({
+            userId: String(user._id), agent, provider: providerKey,
+            credits: amount, type: "refund", balanceAfter: user.credits,
+            reason: typeof reason === "string" ? reason.slice(0, 200) : undefined
+        })
+        return res.status(200).json({ success: true, credits: user.credits })
+    } catch (error) {
+        console.error("refundCredits error:", error?.message || error)
         return res.status(500).json({ message: "Unable to process request" })
     }
 }
