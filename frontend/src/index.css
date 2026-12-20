@@ -1,7 +1,138 @@
 @import "tailwindcss";
 
-@theme {
+/* ============================================================
+   CortexAI theme tokens — EDIT COLORS HERE ONLY.
+   Semantic utilities used across components:
+   bg-canvas, bg-sidebar, bg-surface, bg-input, bg-hover,
+   bg-brand, bg-brand-soft, bg-brand-solid, bg-accent,
+   text-ink, text-ink-soft, text-ink-muted, text-ink2, text-mute,
+   text-brand, text-brand-ink, text-ok, text-bad, text-coin, text-error,
+   border-line, border-brand, ring-brand, shadow-card, shadow-pop.
+   Theme is switched by [data-theme] on <html> (utils/theme.js).
+   Light = Premium Soft-Light Lavender · Dark = Soft Graphite.
+   ============================================================ */
+:root,
+:root[data-theme="light"] {
+  --app-bg: #f6f7fb;
+  --canvas: #f6f7fb;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --hover-bg: #f0eeff;
+  --text: #202334;
+  --text-2: #687086;
+  --text-muted: #9299aa;
+  --border: #e7e9f0;
+  --accent: #7257e8;
+  --accent-2: #9278f5;
+  --accent-light: #eeeafe;
+  --success: #159a75;
+  --error: #dc535d;
+  --coin: #b45309;
+  --glow: rgba(114, 87, 232, 0.10);
+  --overlay: rgba(32, 35, 52, 0.38);
+  --overlay-strong: rgba(32, 35, 52, 0.55);
+  --shadow-card-value: 0 1px 2px rgba(32, 35, 52, 0.04), 0 8px 24px rgba(32, 35, 52, 0.05);
+  --shadow-pop-value: 0 24px 60px rgba(32, 35, 52, 0.18), 0 4px 16px rgba(32, 35, 52, 0.08);
+  --shadow-brand-value: 0 6px 18px rgba(114, 87, 232, 0.28);
+  /* Code blocks stay dark in both themes (oneDark syntax colors need it) */
+  --code-bg: #141826;
+  --code-head: #1d2233;
+  --code-line: rgba(255, 255, 255, 0.10);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --app-bg: #171923;
+  --canvas: #171923;
+  --sidebar: #1c1f2c;
+  --surface: #1f2333;
+  --surface-2: #252a3d;
+  --hover-bg: #2a2647;
+  --text: #eceef6;
+  --text-2: #a7adc0;
+  --text-muted: #7e8698;
+  --border: #2d3247;
+  --accent: #8b76f2;
+  --accent-2: #a78bfa;
+  --accent-light: #2b2647;
+  --success: #2bbf97;
+  --error: #f0717c;
+  --coin: #f5b544;
+  --glow: rgba(139, 118, 242, 0.14);
+  --overlay: rgba(5, 6, 10, 0.55);
+  --overlay-strong: rgba(5, 6, 10, 0.72);
+  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-pop-value: 0 24px 60px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-brand-value: 0 6px 18px rgba(139, 118, 242, 0.35);
+  --code-bg: #11141f;
+  --code-head: #191d2b;
+  --code-line: rgba(255, 255, 255, 0.10);
+  color-scheme: dark;
+}
+
+/* Plain vars referenced directly as var(--shadow-pop) etc. in components */
+:root {
+  --shadow-card: var(--shadow-card-value);
+  --shadow-pop: var(--shadow-pop-value);
+  --shadow-brand: var(--shadow-brand-value);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-app: var(--app-bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-input: var(--surface-2);
+  --color-hover: var(--hover-bg);
+  --color-hoverbg: var(--hover-bg);
+  --color-ink: var(--text);
+  --color-ink-soft: var(--text-2);
+  --color-ink-muted: var(--text-muted);
+  --color-ink2: var(--text-2);
+  --color-mute: var(--text-muted);
+  --color-line: var(--border);
+  --color-brand: var(--accent);
+  --color-brand-2: var(--accent-2);
+  --color-brand-soft: var(--accent-light);
+  --color-brand-ink: var(--accent);
+  --color-brand-solid: var(--accent);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-2);
+  --color-accentlight: var(--accent-light);
+  --color-ok: var(--success);
+  --color-success: var(--success);
+  --color-bad: var(--error);
+  --color-bad-solid: var(--error);
+  --color-error: var(--error);
+  --color-coin: var(--coin);
+  --shadow-card: var(--shadow-card-value);
+  --shadow-pop: var(--shadow-pop-value);
   --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---- Per-agent accent tones (utils/agents.js AGENT_TONES) ---- */
+.agent-tone { --agent: var(--accent); }
+.agent-auto { --agent: #687086; }
+.agent-chat { --agent: #7257e8; }
+.agent-search { --agent: #0891b2; }
+.agent-coding { --agent: #159a75; }
+.agent-pdf { --agent: #d6455c; }
+.agent-ppt { --agent: #e86a17; }
+.agent-vision { --agent: #c0267a; }
+.agent-active {
+  background-color: var(--agent);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--shadow-brand);
+}
+.agent-hover:hover {
+  border-color: var(--agent);
+  background-color: color-mix(in srgb, var(--agent) 6%, var(--surface));
+}
+.agent-icon {
+  background-color: color-mix(in srgb, var(--agent) 12%, transparent);
+  color: var(--agent);
 }
 
 html,
@@ -11,23 +142,23 @@ body,
 }
 
 body {
-  background-color: #0d0f14;
-  color: #e2e8f0;
+  background-color: var(--app-bg);
+  color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.45);
-  color: #ffffff;
+  background: var(--accent-light);
+  color: var(--accent);
 }
 
-/* Slim dark scrollbars for chat regions */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: var(--border) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -36,30 +167,29 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--border);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--text-muted);
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* ChatGPT-style markdown prose */
 .chat-prose {
   overflow-wrap: break-word;
 }
 
 .chat-prose ul > li::marker,
 .chat-prose ol > li::marker {
-  color: rgba(129, 140, 248, 0.8);
+  color: var(--accent);
 }
 
 .chat-prose input[type="checkbox"] {
-  accent-color: #6366f1;
+  accent-color: var(--accent);
   margin-right: 6px;
 }
 

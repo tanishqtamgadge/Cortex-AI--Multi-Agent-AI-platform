@@ -5,7 +5,7 @@ async function getMessages(id) {
 try {
     const {data}=await api.get(`/api/chat/get-messages/${id}`)
     return data
-} catch (error) {
+} catch {
     return []
 }
 }

@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from "motion/react"
+
+const THINKING_LABELS = ["Thinking", "Analyzing", "Reasoning", "Generating"]
+
 function LoadingAnimation() {
 
-    const Thinking_Lables = ["Thinking", "Analyzing", "Reasoning", "Generating"]
     const [labelIndex, setLabelIndex] = useState(0)
     const [seconds, setSeconds] = useState(0)
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setLabelIndex((prev) => (prev + 1) % Thinking_Lables.length)
+            setLabelIndex((prev) => (prev + 1) % THINKING_LABELS.length)
         }, 1800)
         const ticker = setInterval(() => setSeconds((s) => s + 1), 1000)
         return () => { clearInterval(interval); clearInterval(ticker) }
@@ -16,7 +18,7 @@ function LoadingAnimation() {
 
     const stepLabel = seconds < 3 ? "Sending" : seconds < 10 ? "Model working" : seconds < 25 ? "Generating" : "Large files can take a minute"
 
-    const label = Thinking_Lables[labelIndex]
+    const label = THINKING_LABELS[labelIndex]
 
     return (
         <div className='flex items-center gap-3 max-w-[72%] py-1'>
@@ -25,7 +27,7 @@ function LoadingAnimation() {
                     [0, 0.45, 0.9].map((delay, i) => (
                         <motion.div
                             key={i}
-                            className="absolute inset-0 rounded-full border border-cyan-400/30"
+                            className="absolute inset-0 rounded-full border border-brand/30"
                             initial={{ scale: 0.3, opacity: 0.55 }}
                             animate={{ scale: 1.7, opacity: 0 }}
                             transition={{
@@ -40,8 +42,7 @@ function LoadingAnimation() {
                 }
 
                 <motion.span
-                    className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-cyan-300 to-violet-400"
-                    style={{ boxShadow: "0 0 14px rgba(125,211,252,0.55)" }}
+                    className="w-2.5 h-2.5 rounded-full bg-brand shadow-[var(--shadow-brand)]"
                     animate={{ scale: [1, 1.25, 1] }}
                     transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
 
@@ -62,7 +63,7 @@ function LoadingAnimation() {
                             label.split("").map((ch, i) => (
                                 <motion.div
                                     key={i}
-                                    className="text-[13px] font-medium tracking-wide text-slate-400"
+                                    className="text-[13px] font-medium tracking-wide text-ink-soft"
                                     animate={{ opacity: [0.3, 1, 0.3] }}
                                     transition={{
                                         duration: 1.4,
@@ -80,7 +81,7 @@ function LoadingAnimation() {
                     </motion.div>
                 </AnimatePresence>
             </div>
-            <span className='text-[11px] text-slate-600 shrink-0'>{stepLabel} · {seconds}s</span>
+            <span className='text-[11px] text-ink-muted shrink-0'>{stepLabel} · {seconds}s</span>
 
         </div>
     )

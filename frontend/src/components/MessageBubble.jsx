@@ -1,5 +1,5 @@
 import { Check, Copy, ExternalLink, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { getSignedFileUrl, fileToken } from '../features/fileUrl'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -47,7 +47,7 @@ function MessageBubble({ role, content, images }) {
       await navigator.clipboard.writeText(resolvedContent || "")
       setCopiedMsg(true)
       setTimeout(() => setCopiedMsg(false), 2000)
-    } catch {}
+    } catch { /* clipboard unavailable */ }
   }
 
   const regenerate = () => {
@@ -65,16 +65,16 @@ function MessageBubble({ role, content, images }) {
       <div className={`min-w-0 ${isUser ? "max-w-[78%] md:max-w-[68%]" : "w-full"}`}>
         {!isUser && (
           <div className='flex items-center gap-2.5 mb-2.5'>
-            <div className='flex items-center justify-center w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 shrink-0'>
+            <div className='flex items-center justify-center w-6 h-6 rounded-lg bg-brand-solid shrink-0'>
               <Sparkles size={13} className="text-white" />
             </div>
-            <span className='text-[13px] font-semibold text-slate-300 tracking-tight'>CortexAI</span>
+            <span className='text-[13px] font-semibold text-ink-soft tracking-tight'>CortexAI</span>
           </div>
         )}
       <div className={`break-words overflow-hidden leading-relaxed
         ${isUser
-          ? "chat-prose px-4 py-2.5 rounded-[20px] rounded-br-md bg-gradient-to-br from-indigo-500 to-violet-700 text-white shadow-[0_2px_16px_rgba(99,102,241,0.25)]"
-          : "chat-prose text-slate-200 text-[15px] leading-[1.75]"
+          ? "chat-prose px-4 py-2.5 rounded-[20px] rounded-br-md bg-brand-solid text-white shadow-[var(--shadow-brand)]"
+          : "chat-prose text-ink text-[15px] leading-[1.75]"
         }`}>
 
 
@@ -89,7 +89,7 @@ function MessageBubble({ role, content, images }) {
                 onClick={() => setLightBox(img)}
                 loading="lazy"
                 onError={(e) => e.currentTarget.remove()}
-                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-white/10 cursor-zoom-in hover:opacity-90 transition my-2"
+                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-line cursor-zoom-in hover:opacity-90 transition my-2"
 
               />
             ))}
@@ -125,32 +125,32 @@ function MessageBubble({ role, content, images }) {
               <li className='leading-[1.7]'>{children}</li>
             ),
             blockquote: ({ children }) => (
-              <blockquote className='border-l-[3px] border-indigo-400/60 pl-4 my-4 text-slate-300'>{children}</blockquote>
+              <blockquote className={`border-l-[3px] pl-4 my-4 ${isUser ? "border-white/50 text-white/90" : "border-brand/50 text-ink-soft"}`}>{children}</blockquote>
             ),
             hr: () => (
-              <hr className='border-white/10 my-6' />
+              <hr className={`my-6 ${isUser ? "border-white/25" : "border-line"}`} />
             ),
             strong: ({ children }) => (
-              <strong className='font-semibold text-slate-50'>{children}</strong>
+              <strong className={`font-semibold ${isUser ? "text-white" : "text-ink"}`}>{children}</strong>
             ),
             pre: ({ children }) => <>{children}</>,
             table: ({ children }) => (
               <div className='overflow-x-auto my-4'>
-                <table className='min-w-full border border-white/10'>
+                <table className={`min-w-full border ${isUser ? "border-white/20" : "border-line"}`}>
                   {children}
                 </table>
               </div>
             ),
             th: ({ children }) => (
 
-              <th className='border border-white/10 bg-white/5 px-3 py-2 text-left'>
+              <th className={`px-3 py-2 text-left ${isUser ? "border border-white/20 bg-white/10" : "border border-line bg-input"}`}>
                 {children}
               </th>
 
             ),
             td: ({ children }) => (
 
-              <td className='border border-white/10 px-3 py-2'>
+              <td className={`px-3 py-2 ${isUser ? "border border-white/20" : "border border-line"}`}>
                 {children}
               </td>
 
@@ -163,7 +163,7 @@ function MessageBubble({ role, content, images }) {
                 <a href={safeHref}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="text-indigo-300 underline decoration-indigo-400/40 underline-offset-2 hover:text-indigo-200 hover:decoration-indigo-300 transition-colors inline-flex items-center gap-1 break-all"
+                  className={`underline underline-offset-2 transition-colors inline-flex items-center gap-1 break-all ${isUser ? "text-white decoration-white/50 hover:decoration-white" : "text-brand-ink decoration-brand/40 hover:decoration-brand/80"}`}
                 >
                   {children}
                   <ExternalLink size={12} className="shrink-0" />
@@ -176,7 +176,7 @@ function MessageBubble({ role, content, images }) {
 
               if (!className) {
                 return (
-                  <code className='px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-indigo-200 text-[13px] font-mono'>
+                  <code className={`px-1.5 py-0.5 rounded-md border text-[13px] font-mono ${isUser ? "bg-white/15 border-white/25 text-white" : "bg-input border-line text-ink"}`}>
                     {value}
                   </code>
                 )
@@ -186,12 +186,12 @@ function MessageBubble({ role, content, images }) {
               const language = className.replace("language-", "")
 
               return (
-                <div className='my-4 overflow-hidden rounded-xl border border-white/10 bg-[#111318]'>
-                  <div className='flex items-center justify-between bg-[#1b1d24] border-b border-white/10 px-4 py-2'>
+                <div className='my-4 overflow-hidden rounded-xl border border-[var(--code-line)] bg-[var(--code-bg)]'>
+                  <div className='flex items-center justify-between bg-[var(--code-head)] border-b border-[var(--code-line)] px-4 py-2'>
                     <span className='uppercase text-xs text-slate-400'>
                       {language}
                     </span>
-                    <button className='flex items-center gap-1 text-xs' 
+                    <button className='flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition-colors' 
                     onClick={() => copyCode(value)}>
                       {
                         copiedCode == value ?
@@ -213,7 +213,7 @@ function MessageBubble({ role, content, images }) {
                     customStyle={{
                       margin: 0,
                       padding: "16px",
-                      background: "#0d1117",
+                      background: "var(--code-bg)",
                       fontSize: "13px",
                     }}
 
@@ -236,7 +236,7 @@ function MessageBubble({ role, content, images }) {
                 onClick={() => setLightBox(safeSrc)}
                 loading="lazy"
                 onError={(e) => e.currentTarget.remove()}
-                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-white/10 cursor-zoom-in hover:opacity-90 transition my-2"
+                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-line cursor-zoom-in hover:opacity-90 transition my-2"
               />
             )
           }
@@ -253,23 +253,23 @@ function MessageBubble({ role, content, images }) {
 
       {!isUser && (
         <div className='flex items-center gap-1 mt-2.5'>
-          <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-slate-500 hover:text-slate-200 hover:bg-white/[0.06] active:scale-95 cursor-pointer transition-all'>
-            {copiedMsg ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
+          <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
+            {copiedMsg ? <Check size={15} className="text-ok" /> : <Copy size={15} />}
           </button>
-          <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-slate-500 hover:text-slate-200 hover:bg-white/[0.06] active:scale-95 cursor-pointer transition-all'>
+          <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
             <RotateCcw size={15} />
           </button>
-          <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === "up" ? null : "up")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "up" ? "text-indigo-300 bg-indigo-500/15" : "text-slate-500 hover:text-slate-200 hover:bg-white/[0.06]"}`}>
+          <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === "up" ? null : "up")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "up" ? "text-brand-ink bg-brand-soft" : "text-ink-muted hover:text-ink hover:bg-hover"}`}>
             <ThumbsUp size={15} fill={feedback === "up" ? "currentColor" : "none"} />
           </button>
-          <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === "down" ? null : "down")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "down" ? "text-red-300 bg-red-500/15" : "text-slate-500 hover:text-slate-200 hover:bg-white/[0.06]"}`}>
+          <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === "down" ? null : "down")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "down" ? "text-bad bg-bad/10" : "text-ink-muted hover:text-ink hover:bg-hover"}`}>
             <ThumbsDown size={15} fill={feedback === "down" ? "currentColor" : "none"} />
           </button>
         </div>
       )}
       </div>
       {lightBox &&
-        <div onClick={() => setLightBox(null)} className='fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out'>
+        <div onClick={() => setLightBox(null)} className='fixed inset-0 z-50 bg-[var(--overlay-strong)] backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out'>
           <button
             className='absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2'
             onClick={() => setLightBox(null)}

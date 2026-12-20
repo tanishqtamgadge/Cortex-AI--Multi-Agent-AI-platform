@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import Nav from './Nav'
 import MessageList from './MessageList'
 import ChatInput from './ChatInput'
@@ -23,9 +23,9 @@ const data=await getMessages(selectedConversation?._id)
   }
 
   getMesg()
-  },[selectedConversation?._id])
+  },[selectedConversation, dispatch])
   return (
-    <div className='flex-1 flex flex-col min-w-0'>
+    <div className='flex-1 flex flex-col min-w-0 bg-canvas'>
       <Nav/>
       <MessageList/>
       <ChatInput/>
