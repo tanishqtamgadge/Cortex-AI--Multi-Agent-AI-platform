@@ -1,4 +1,4 @@
-import { LogOut, Menu, MessageSquare, Monitor, Moon, PanelLeftIcon, Plus, Search, Settings, Sun, Trash2, X } from "lucide-react"
+import { LogOut, Menu, MessageSquare, PanelLeftIcon, Plus, Search, Settings, Trash2, X } from "lucide-react"
 import { useState, useEffect } from 'react'
 import { getConversations } from '../features/getConversations'
 import { useDispatch, useSelector } from 'react-redux'
@@ -9,16 +9,11 @@ import { deleteConversation } from '../features/deleteConversation'
 import ApiKeySettings from './ApiKeySettings'
 import CreditsPopup from './CreditsPopup'
 import ApiKeyOnboarding from './ApiKeyOnboarding'
-import ThemeToggle from './ThemeToggle'
 import { BrandLogo } from './Brand'
-import { useTheme } from '../utils/useTheme'
 import { onboardingDismissedKey } from '../utils/onboarding'
 import { getApiKeyStatus } from '../features/apiKeySettings'
 import { setArtifacts, setMessages } from '../redux/messageSlice'
 import { AnimatePresence, motion } from 'motion/react'
-
-const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor }
-const THEME_LABELS = { light: "Light", dark: "Dark", system: "System" }
 
 function SideBar() {
     const [collapsed, setCollapsed] = useState(false)
@@ -34,12 +29,12 @@ function SideBar() {
     const [settingsOpen, setSettingsOpen] = useState(false)
     const [creditsOpen, setCreditsOpen] = useState(false)
     const [onboardingOpen, setOnboardingOpen] = useState(false)
-    const { mode: themeMode, cycle: cycleTheme } = useTheme()
-    const ThemeIcon = THEME_ICONS[themeMode] || Monitor
 
     const sidebarTotal = Math.max(1, userData?.totalCredits ?? 1)
     const sidebarUsed = userData?.usedCredits ?? Math.max(0, sidebarTotal - (userData?.credits ?? 0))
-    const sidebarUsedPercent = userData?.usedPercent ?? (sidebarUsed / sidebarTotal) * 100
+    const rawUsedPercent = Number(userData?.usedPercent ?? (sidebarUsed / sidebarTotal) * 100)
+    const sidebarUsedPercent = Math.min(100, Math.max(0, Number.isFinite(rawUsedPercent) ? rawUsedPercent : 0))
+    const sidebarUsedPercentLabel = `${sidebarUsedPercent >= 10 ? sidebarUsedPercent.toFixed(1) : sidebarUsedPercent.toFixed(2)}%`
     const normalizedQuery = query.trim().toLowerCase()
     const visibleConversations = normalizedQuery
         ? conversations.filter((conv) => (conv?.title || "New Chat").toLowerCase().includes(normalizedQuery))
@@ -167,16 +162,6 @@ function SideBar() {
                         )
                     })}
                 </div>
-
-                <button
-                    type='button'
-                    aria-label={`Theme: ${THEME_LABELS[themeMode] || "System"} ? switch theme`}
-                    title={`Theme: ${THEME_LABELS[themeMode] || "System"}`}
-                    onClick={cycleTheme}
-                    className='flex items-center justify-center w-9 h-9 rounded-xl text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0'
-                >
-                    <ThemeIcon size={16} />
-                </button>
 
                 <div className='shrink-0'>
                     {(userData?.avatar && !imageError)
@@ -327,11 +312,6 @@ function SideBar() {
                         })}
                     </div>
 
-                    <div className='px-3.5 py-2.5 border-t border-line flex items-center justify-between gap-2'>
-                        <span className='text-[11.5px] font-medium text-ink-soft'>Appearance</span>
-                        <ThemeToggle compact />
-                    </div>
-
                     <div className='px-3.5 py-3 border-t border-line'>
                         {userData ? (
                             <div className='flex items-center gap-2.5'>
@@ -359,8 +339,8 @@ function SideBar() {
                                         aria-label='View credits used per API key'
                                         className='block w-full text-left bg-transparent border-none p-0 cursor-pointer'
                                     >
-                                        <span className='block text-[10.5px] text-ink-soft mt-0.5 truncate'>
-                                            {`${(userData?.credits ?? 0).toLocaleString()} / ${(userData?.totalCredits ?? 0).toLocaleString()}`}
+                                        <span className='block text-[10.5px] text-ink-soft mt-0.5 truncate' title='Credits used out of 100%'>
+                                            {`${sidebarUsedPercentLabel} used`}
                                         </span>
                                         <span className='block h-1 w-full rounded-full bg-line mt-1 overflow-hidden'>
                                             <span

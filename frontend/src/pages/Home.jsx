@@ -87,7 +87,7 @@ function Home() {
                         <BrandLogo size={32} />
                         <span className='text-[18px] font-bold tracking-tight text-ink'>CortexAI</span>
                     </div>
-                    <ThemeToggle compact />
+                    <ThemeToggle />
                 </header>
 
                 <main className='relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 pt-6 pb-14 lg:pt-10 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-6 items-center'>
