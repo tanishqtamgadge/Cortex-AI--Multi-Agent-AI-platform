@@ -5,6 +5,7 @@ import sendMessage from '../features/sendMessage'
 import { useDispatch, useSelector } from 'react-redux'
 import { addMessage, setArtifacts, setIsLoading, setMessages } from '../redux/messageSlice'
 import { createConversation } from '../features/createConversation'
+import transcribeAudio from '../features/transcribeAudio'
 import { addConversation, setConvTitle, setSelectedConversation } from '../redux/conversationSlice'
 import { updateConversation } from '../features/updateConversation'
 import getCurrentUser from '../features/getCurrentUser'
@@ -238,35 +239,51 @@ function ChatInput() {
     }
 
     setWhisperBusy(true)
-    flashHint("Transcribing on your device...")
+    flashHint("Transcribing...")
     try {
       const blob = new Blob(chunks, { type: mimeType || chunks[0]?.type || "audio/webm" })
-      const samples = await decodeAudioTo16kHzMono(blob)
-      // Under ~0.5s of audio there is nothing worth transcribing.
-      if (samples.length < 8000) {
+
+      // Prefer the cloud API (user's own Groq key via the backend) —
+      // far more accurate than the tiny on-device model. It throws
+      // when no Groq key is saved or the provider fails; then we fall
+      // back to local Whisper below. No Cortex credits are deducted.
+      let text = ""
+      let apiSucceeded = false
+      try {
+        text = (await transcribeAudio(blob)).trim()
+        apiSucceeded = true
+      } catch (apiError) {
+        console.warn("Cloud transcription unavailable, using local Whisper:", apiError?.response?.status || apiError?.message)
+      }
+
+      if (!apiSucceeded) {
+        const samples = await decodeAudioTo16kHzMono(blob)
+        // Under ~0.5s of audio there is nothing worth transcribing.
+        if (samples.length < 8000) {
+          flashHint("No speech detected. Try again.")
+          return
+        }
+
+        text = (await transcribeWithLocalWhisper(samples, (progress) => {
+          flashHint(
+            progress === null
+              ? "Transcribing on your device..."
+              : `Downloading speech model (one-time, free)... ${progress}%`
+          )
+        })).trim()
+      }
+
+      if (!text) {
         flashHint("No speech detected. Try again.")
         return
       }
 
-      const text = await transcribeWithLocalWhisper(samples, (progress) => {
-        flashHint(
-          progress === null
-            ? "Transcribing on your device..."
-            : `Downloading speech model (one-time, free)... ${progress}%`
-        )
-      })
-
-      if (!text.trim()) {
-        flashHint("No speech detected. Try again.")
-        return
-      }
-
-      setValue(`${baseTextRef.current}${text.trim()}`.slice(0, MAX_PROMPT))
+      setValue(`${baseTextRef.current}${text}`.slice(0, MAX_PROMPT))
       flashHint("Voice text added. Review it, then press Send.")
       textareaRef.current?.focus({ preventScroll: true })
     } catch (error) {
-      console.error("Local Whisper transcription failed:", error)
-      flashHint("Local transcription failed. The one-time model download needs an internet connection. Please try again.")
+      console.error("Voice transcription failed:", error)
+      flashHint("Voice transcription failed. Please try again.")
     } finally {
       setWhisperBusy(false)
       baseTextRef.current = ""
