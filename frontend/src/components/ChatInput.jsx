@@ -34,6 +34,7 @@ function ChatInput() {
   const [listening, setListening] = useState(false)
   const [agentMenuOpen, setAgentMenuOpen] = useState(false)
   const recognitionRef = useRef(null)
+  const baseTextRef = useRef("")
   const abortRef = useRef(null)
   const fileRef = useRef(null)
   const textareaRef = useRef(null)
@@ -53,26 +54,66 @@ function ChatInput() {
     if (!SpeechRecognition) return;
 
     const recognition = new SpeechRecognition()
-    recognition.lang = "en-US"
+    recognition.lang = navigator.language || "en-IN"
     recognition.interimResults = true;
     recognition.continuous = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setListening(true)
+    }
 
     recognition.onresult = (event) => {
-      let transcript = ""
+      let finalTranscript = ""
+      let interimTranscript = ""
 
-      for (let index = event.resultIndex; index < event.results.length; index++) {
-
-        transcript += event.results[index][0].transcript
+      for (let index = 0; index < event.results.length; index++) {
+        const transcript = event.results[index][0].transcript
+        if (event.results[index].isFinal) {
+          finalTranscript += transcript
+        } else {
+          interimTranscript += transcript
+        }
       }
-      setValue(transcript)
+
+      const spoken = `${finalTranscript}${interimTranscript}`.trimStart()
+      setValue(`${baseTextRef.current}${spoken}`.slice(0, MAX_PROMPT))
+    }
+
+    recognition.onerror = (event) => {
+      if (event.error === "aborted") return
+      setListening(false)
+      const errors = {
+        "not-allowed": "Microphone permission denied. Allow access in your browser.",
+        "service-not-allowed": "Speech service blocked. Allow microphone access and try again.",
+        "audio-capture": "No microphone found. Check your device and try again.",
+        "no-speech": "No speech detected. Try again.",
+        "network": "Speech service unavailable. Check your connection.",
+        "language-not-supported": "Voice language is not supported by this browser.",
+      }
+      flashHint(errors[event.error] || "Voice input failed. Please try again.")
     }
 
     recognition.onend = () => {
       setListening(false)
+      baseTextRef.current = ""
     }
 
     recognitionRef.current = recognition
-  }, [])
+
+    return () => {
+      recognition.onstart = null
+      recognition.onresult = null
+      recognition.onerror = null
+      recognition.onend = null
+      try {
+        recognition.abort()
+      } catch {
+        // Recognition may already be stopped.
+      }
+      recognitionRef.current = null
+    }
+  }, [flashHint])
 
   // Suggestion chips / capability cards (MessageList) insert prompt + agent here
   useEffect(() => {
@@ -149,17 +190,29 @@ function ChatInput() {
   }
 
   const toggleMic = () => {
-    if (!recognitionRef.current) {
-      setMicHint("Voice input isn't supported in this browser")
-      setTimeout(() => setMicHint(""), 3000)
+    const recognition = recognitionRef.current
+    if (!recognition) {
+      flashHint("Voice input isn't supported in this browser. Use Chrome, Edge or Safari.")
       return
     }
+
     if (listening) {
-      recognitionRef.current.stop()
-      setListening(false)
-    } else {
-      recognitionRef.current.start()
-      setListening(true)
+      try {
+        recognition.stop()
+      } catch {
+        setListening(false)
+      }
+      return
+    }
+
+    baseTextRef.current = value.trim() ? `${value.trimEnd()} ` : ""
+    try {
+      recognition.start()
+      flashHint("Listening... click the mic again to stop")
+    } catch (error) {
+      if (error?.name !== "InvalidStateError") {
+        flashHint("Could not start voice input. Please try again.")
+      }
     }
   }
 
@@ -389,7 +442,8 @@ function ChatInput() {
             <button
               type='button'
               aria-label={listening ? "Stop voice input" : "Voice input"}
-              title={listening ? "Stop voice input" : "Voice input"}
+              aria-pressed={listening}
+              title={listening ? "Stop voice input" : "Voice input (free, browser-based)"}
               onClick={toggleMic}
               className={`flex items-center justify-center w-8 h-8 rounded-full border-none transition-all duration-150 cursor-pointer ${
                 listening ? "bg-bad-solid text-white" : "bg-transparent text-ink-muted hover:bg-hover hover:text-ink"
