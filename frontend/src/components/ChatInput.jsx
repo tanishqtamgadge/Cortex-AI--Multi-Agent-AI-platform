@@ -44,6 +44,7 @@ function ChatInput() {
   const [whisperBusy, setWhisperBusy] = useState(false)
   const mediaRecorderRef = useRef(null)
   const mediaStreamRef = useRef(null)
+  const whisperFallbackRef = useRef(null)
   const dispatch = useDispatch()
   const hintTimer = useRef(null)
 
@@ -87,12 +88,20 @@ function ChatInput() {
     recognition.onerror = (event) => {
       if (event.error === "aborted") return
       setListening(false)
+      if (event.error === "network") {
+        // The browser's hosted speech service is unreachable (common in
+        // embedded browsers and when offline). Fall back to the free
+        // on-device Whisper recorder instead of failing outright.
+        const baseText = baseTextRef.current
+        flashHint("Browser speech service unavailable. Switching to on-device voice...")
+        whisperFallbackRef.current?.(baseText)
+        return
+      }
       const errors = {
         "not-allowed": "Microphone permission denied. Allow access in your browser.",
         "service-not-allowed": "Speech service blocked. Allow microphone access and try again.",
         "audio-capture": "No microphone found. Check your device and try again.",
         "no-speech": "No speech detected. Try again.",
-        "network": "Speech service unavailable. Check your connection.",
         "language-not-supported": "Voice language is not supported by this browser.",
       }
       flashHint(errors[event.error] || "Voice input failed. Please try again.")
@@ -264,7 +273,8 @@ function ChatInput() {
     }
   }
 
-  const startWhisperRecording = async () => {
+  const startWhisperRecording = async (baseTextOverride) => {
+    if (mediaRecorderRef.current) return
     if (!isLocalWhisperSupported()) {
       flashHint("Voice input isn't supported in this browser.")
       return
@@ -309,7 +319,9 @@ function ChatInput() {
       void transcribeWhisperRecording(chunks, recordedMimeType)
     }
 
-    baseTextRef.current = value.trim() ? `${value.trimEnd()} ` : ""
+    baseTextRef.current = baseTextOverride !== undefined
+      ? baseTextOverride
+      : value.trim() ? `${value.trimEnd()} ` : ""
     mediaRecorderRef.current = recorder
     mediaStreamRef.current = stream
     try {
@@ -321,6 +333,12 @@ function ChatInput() {
       flashHint("Could not start voice input. Please try again.")
     }
   }
+
+  // Keep the once-created recognition error handler pointing at the
+  // latest Whisper starter (for the network-error fallback above).
+  useEffect(() => {
+    whisperFallbackRef.current = startWhisperRecording
+  })
 
   const stopWhisperRecording = () => {
     const recorder = mediaRecorderRef.current
