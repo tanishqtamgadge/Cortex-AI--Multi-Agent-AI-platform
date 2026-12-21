@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Code2, FileText, Globe, ImageIcon, MessageSquare, Mic, MicOff, Paperclip, Presentation, Send, Square, X, Zap } from 'lucide-react'
+import { Check, ChevronDown, Code2, FileText, Globe, ImageIcon, Loader2, MessageSquare, Mic, MicOff, Paperclip, Presentation, Send, Square, X, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import sendMessage from '../features/sendMessage'
@@ -10,6 +10,7 @@ import { updateConversation } from '../features/updateConversation'
 import getCurrentUser from '../features/getCurrentUser'
 import { setUserdata } from '../redux/userSlice'
 import { agentToneClass } from '../utils/agents'
+import { decodeAudioTo16kHzMono, isLocalWhisperSupported, transcribeWithLocalWhisper } from '../utils/localWhisper'
 
 const MAX_PROMPT = 20000
 const MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -40,6 +41,9 @@ function ChatInput() {
   const textareaRef = useRef(null)
   const agentMenuRef = useRef(null)
   const [micHint, setMicHint] = useState("")
+  const [whisperBusy, setWhisperBusy] = useState(false)
+  const mediaRecorderRef = useRef(null)
+  const mediaStreamRef = useRef(null)
   const dispatch = useDispatch()
   const hintTimer = useRef(null)
 
@@ -189,10 +193,160 @@ function ChatInput() {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`
   }
 
+  // --- Local Whisper fallback (free, on-device, no tokens used) ---
+  // Chrome/Edge/Safari use the live Web Speech API above. Browsers
+  // without it (Firefox) record with MediaRecorder and transcribe
+  // locally with an in-browser Whisper model instead.
+
+  const cleanupWhisperRecording = () => {
+    mediaRecorderRef.current = null
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop())
+    mediaStreamRef.current = null
+    setListening(false)
+  }
+
+  // Stop the recorder and release the mic without transcribing (unmount).
+  useEffect(() => () => {
+    const recorder = mediaRecorderRef.current
+    if (recorder) {
+      recorder.onstop = null
+      recorder.ondataavailable = null
+      try {
+        if (recorder.state !== "inactive") recorder.stop()
+      } catch {
+        // Recorder may already be stopped.
+      }
+    }
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop())
+    mediaStreamRef.current = null
+  }, [])
+
+  const transcribeWhisperRecording = async (chunks, mimeType) => {
+    if (!chunks.length) {
+      flashHint("No speech recorded. Try again.")
+      baseTextRef.current = ""
+      return
+    }
+
+    setWhisperBusy(true)
+    flashHint("Transcribing on your device...")
+    try {
+      const blob = new Blob(chunks, { type: mimeType || chunks[0]?.type || "audio/webm" })
+      const samples = await decodeAudioTo16kHzMono(blob)
+      // Under ~0.5s of audio there is nothing worth transcribing.
+      if (samples.length < 8000) {
+        flashHint("No speech detected. Try again.")
+        return
+      }
+
+      const text = await transcribeWithLocalWhisper(samples, (progress) => {
+        flashHint(
+          progress === null
+            ? "Transcribing on your device..."
+            : `Downloading speech model (one-time, free)... ${progress}%`
+        )
+      })
+
+      if (!text.trim()) {
+        flashHint("No speech detected. Try again.")
+        return
+      }
+
+      setValue(`${baseTextRef.current}${text.trim()}`.slice(0, MAX_PROMPT))
+      flashHint("Voice text added. Review it, then press Send.")
+      textareaRef.current?.focus({ preventScroll: true })
+    } catch (error) {
+      console.error("Local Whisper transcription failed:", error)
+      flashHint("Local transcription failed. The one-time model download needs an internet connection. Please try again.")
+    } finally {
+      setWhisperBusy(false)
+      baseTextRef.current = ""
+    }
+  }
+
+  const startWhisperRecording = async () => {
+    if (!isLocalWhisperSupported()) {
+      flashHint("Voice input isn't supported in this browser.")
+      return
+    }
+
+    let stream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch (error) {
+      if (error?.name === "NotAllowedError") {
+        flashHint("Microphone permission denied. Allow access in your browser.")
+      } else if (error?.name === "NotFoundError") {
+        flashHint("No microphone found. Check your device and try again.")
+      } else {
+        flashHint("Could not access the microphone. Please try again.")
+      }
+      return
+    }
+
+    const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", ""]
+    const mimeType = mimeCandidates.find((type) => !type || MediaRecorder.isTypeSupported(type))
+    let recorder
+    try {
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+    } catch {
+      stream.getTracks().forEach((track) => track.stop())
+      flashHint("Could not start voice recording. Please try again.")
+      return
+    }
+
+    const chunks = []
+    recorder.ondataavailable = (event) => {
+      if (event.data?.size) chunks.push(event.data)
+    }
+    recorder.onerror = () => {
+      cleanupWhisperRecording()
+      flashHint("Voice recording failed. Please try again.")
+    }
+    recorder.onstop = () => {
+      const recordedMimeType = recorder.mimeType
+      cleanupWhisperRecording()
+      void transcribeWhisperRecording(chunks, recordedMimeType)
+    }
+
+    baseTextRef.current = value.trim() ? `${value.trimEnd()} ` : ""
+    mediaRecorderRef.current = recorder
+    mediaStreamRef.current = stream
+    try {
+      recorder.start(250)
+      setListening(true)
+      flashHint("Recording on your device... click the mic again to transcribe (free, no tokens used)")
+    } catch {
+      cleanupWhisperRecording()
+      flashHint("Could not start voice input. Please try again.")
+    }
+  }
+
+  const stopWhisperRecording = () => {
+    const recorder = mediaRecorderRef.current
+    if (!recorder) return
+    try {
+      if (recorder.state !== "inactive") recorder.stop()
+    } catch {
+      cleanupWhisperRecording()
+    }
+    // recorder.onstop fires next and runs the local transcription.
+  }
+
   const toggleMic = () => {
+    if (whisperBusy) return
+
+    // A local Whisper recording is in progress: stop it, then transcribe.
+    if (mediaRecorderRef.current) {
+      stopWhisperRecording()
+      return
+    }
+
     const recognition = recognitionRef.current
     if (!recognition) {
-      flashHint("Voice input isn't supported in this browser. Use Chrome, Edge or Safari.")
+      // No Web Speech API in this browser (e.g. Firefox): record
+      // locally and transcribe with the on-device Whisper model.
+      void startWhisperRecording()
       return
     }
 
@@ -441,15 +595,20 @@ function ChatInput() {
             </button>
             <button
               type='button'
-              aria-label={listening ? "Stop voice input" : "Voice input"}
+              aria-label={whisperBusy ? "Transcribing voice input" : listening ? "Stop voice input" : "Voice input"}
               aria-pressed={listening}
-              title={listening ? "Stop voice input" : "Voice input (free, browser-based)"}
+              title={whisperBusy ? "Transcribing on your device..." : listening ? "Stop voice input" : "Voice input (free, on-device)"}
+              disabled={whisperBusy}
               onClick={toggleMic}
-              className={`flex items-center justify-center w-8 h-8 rounded-full border-none transition-all duration-150 cursor-pointer ${
-                listening ? "bg-bad-solid text-white" : "bg-transparent text-ink-muted hover:bg-hover hover:text-ink"
+              className={`flex items-center justify-center w-8 h-8 rounded-full border-none transition-all duration-150 ${
+                whisperBusy
+                  ? "bg-brand-soft text-brand-ink cursor-wait"
+                  : listening
+                    ? "bg-bad-solid text-white cursor-pointer"
+                    : "bg-transparent text-ink-muted hover:bg-hover hover:text-ink cursor-pointer"
               }`}
             >
-              {listening ? <MicOff size={16} /> : <Mic size={16} />}
+              {whisperBusy ? <Loader2 size={16} className='animate-spin' /> : listening ? <MicOff size={16} /> : <Mic size={16} />}
             </button>
           </div>
 

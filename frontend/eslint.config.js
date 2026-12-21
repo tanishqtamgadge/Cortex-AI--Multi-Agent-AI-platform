@@ -18,4 +18,11 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Web Worker scripts run in a worker global scope, not the window.
+    files: ['src/workers/**/*.js'],
+    languageOptions: {
+      globals: globals.worker,
+    },
+  },
 ])
