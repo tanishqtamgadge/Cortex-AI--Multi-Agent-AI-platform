@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Coins, KeyRound, X } from 'lucide-react'
+import { ChevronDown, Clock, Coins, X } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { getApiKeyStatus } from '../features/apiKeySettings'
+import { ProviderIcon } from './Brand'
 
 const PROVIDERS = [
-    { key: "groq", label: "Groq", help: "Chat, PDF, PPT, PDF Q&A prompts" },
-    { key: "google", label: "Google Gemini", help: "Image generation & image analysis" },
-    { key: "openrouter", label: "OpenRouter", help: "Code generation (DeepSeek)" },
-    { key: "tavily", label: "Tavily", help: "Live web search" },
+    { key: "groq", label: "Groq" },
+    { key: "google", label: "Google Gemini" },
+    { key: "openrouter", label: "OpenRouter" },
+    { key: "tavily", label: "Tavily" },
 ]
 
 const fmtPercent = (n) => {
@@ -17,17 +18,23 @@ const fmtPercent = (n) => {
 }
 
 // Clicking the credit section in the sidebar profile opens this popup:
-// overall % of the total allowance used, plus — per API key — how many
-// credits that key has consumed and its share (%) of the total allowance.
-// The per-key percentages sum to the overall used %.
+// total used / remaining credits, per-provider usage and recent activity.
 function CreditsPopup({ open, onClose }) {
     const { userData } = useSelector(state => state.user)
     const [keyStatus, setKeyStatus] = useState({})
+    const [historyOpen, setHistoryOpen] = useState(false)
 
     useEffect(() => {
         if (!open) return
-        getApiKeyStatus().then((data) => { if (data) setKeyStatus(data) })
+        let cancelled = false
+        getApiKeyStatus().then((data) => { if (!cancelled && data) setKeyStatus(data) })
+        return () => { cancelled = true }
     }, [open])
+
+    const close = () => {
+        setHistoryOpen(false)
+        onClose()
+    }
 
     if (!userData) return null
 
@@ -36,6 +43,7 @@ function CreditsPopup({ open, onClose }) {
     const used = userData.usedCredits ?? Math.max(0, total - credits)
     const usedPercent = userData.usedPercent ?? (used / total) * 100
     const usage = userData.providerUsage || {}
+    const history = Array.isArray(userData.recentTransactions) ? userData.recentTransactions : []
 
     return (
         <AnimatePresence>
@@ -45,98 +53,146 @@ function CreditsPopup({ open, onClose }) {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
-                    onClick={onClose}
+                    onClick={close}
                     className='fixed inset-0 z-[70] bg-[var(--overlay-strong)] backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto'
                 >
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 8 }}
+                        initial={{ opacity: 0, scale: 0.96, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                        transition={{ duration: 0.2 }}
+                        exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
                         onClick={(e) => e.stopPropagation()}
-                        className='w-full max-w-[440px] rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-pop)] my-auto'
+                        className='w-full max-w-[480px] rounded-3xl border border-line bg-surface p-5 sm:p-6 shadow-[var(--shadow-pop)] my-auto'
                     >
                         <div className='flex items-start gap-3'>
-                            <div className='flex items-center justify-center w-10 h-10 rounded-xl bg-brand-soft border border-brand/20 shrink-0'>
-                                <Coins size={17} className="text-brand-ink" />
+                            <div className='flex items-center justify-center w-10 h-10 rounded-xl bg-brand-soft text-brand-ink shrink-0'>
+                                <Coins size={18} />
                             </div>
                             <div className='flex-1 min-w-0'>
-                                <h3 className='text-[15px] font-semibold text-ink'>Credits used</h3>
-                                <p className='text-[12px] leading-relaxed text-ink-soft mt-1'>
-                                    Based on your own API keys. Costs: chat 1 · search 5 · coding/PDF/PPT/image 10 credits.
+                                <h3 className='text-[17px] font-bold text-ink tracking-tight'>Credits</h3>
+                                <p className='text-[12px] leading-relaxed text-ink-soft mt-0.5'>
+                                    Your API usage and remaining credits.
                                 </p>
                             </div>
-                            <button type='button' aria-label='Close credits' onClick={onClose} className='shrink-0 flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover border-none bg-transparent cursor-pointer transition-all'>
+                            <button
+                                type='button'
+                                aria-label='Close credits'
+                                onClick={close}
+                                className='shrink-0 flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover border-none bg-transparent cursor-pointer transition-all'
+                            >
                                 <X size={16} />
                             </button>
                         </div>
 
-                        <div className='mt-5 rounded-xl bg-input border border-line p-4'>
-                            <div className='flex items-baseline justify-between gap-2'>
-                                <span className='text-[12px] font-medium text-ink-soft'>Total used</span>
-                                <span className='text-[15px] font-semibold text-ink'>{fmtPercent(usedPercent)} <span className='text-[11px] font-normal text-ink-muted'>of 100%</span></span>
+                        {/* Total used / remaining summary */}
+                        <div className='mt-5 rounded-2xl border border-line bg-surface overflow-hidden'>
+                            <div className='flex items-stretch'>
+                                <div className='flex-1 min-w-0 p-4'>
+                                    <p className='text-[11px] font-semibold text-ink-soft'>Total Used</p>
+                                    <p className='mt-1.5 text-[24px] leading-none font-bold tracking-tight text-ink'>
+                                        {used.toLocaleString()}
+                                    </p>
+                                </div>
+                                <div className='w-px bg-line my-4 shrink-0' />
+                                <div className='flex-1 min-w-0 p-4'>
+                                    <p className='text-[11px] font-semibold text-ink-soft'>Remaining</p>
+                                    <p className='mt-1.5 flex items-baseline gap-1.5 text-[24px] leading-none font-bold tracking-tight text-brand-ink'>
+                                        {credits.toLocaleString()}
+                                        <span className='text-[11px] font-normal text-ink-soft whitespace-nowrap'>
+                                            of {total.toLocaleString()}
+                                        </span>
+                                    </p>
+                                </div>
                             </div>
-                            <div className='h-2.5 rounded-full bg-line mt-2.5 overflow-hidden'>
-                                <div
-                                    className='h-full rounded-full bg-brand transition-all duration-500'
-                                    style={{ width: `${Math.min(100, Math.max(0, usedPercent))}%` }}
-                                />
+                            <div className='px-4 pb-4 flex items-center gap-3'>
+                                <div className='h-2 flex-1 rounded-full bg-accent-light overflow-hidden'>
+                                    <div
+                                        className='h-full rounded-full bg-brand transition-all duration-500'
+                                        style={{ width: `${Math.min(100, Math.max(0, usedPercent))}%` }}
+                                    />
+                                </div>
+                                <span className='text-[10.5px] font-medium text-ink-soft shrink-0'>
+                                    {fmtPercent(usedPercent)} used
+                                </span>
                             </div>
-                            <p className='text-[11px] text-ink-soft mt-2'>
-                                {used.toLocaleString()} used · {credits.toLocaleString()} left of {total.toLocaleString()} credits
-                            </p>
                         </div>
 
-                        <div className='flex flex-col gap-4 mt-5'>
+                        {/* Provider-wise usage */}
+                        <div className='mt-3.5 rounded-2xl border border-line bg-surface overflow-hidden divide-y divide-line'>
                             {PROVIDERS.map((p) => {
                                 const entry = usage[p.key] || {}
                                 const perUsed = entry.used ?? 0
-                                const perPercent = entry.percent ?? (perUsed / total) * 100
-                                const keySet = keyStatus[p.key]?.set
+                                const keySet = Boolean(keyStatus[p.key]?.set)
                                 return (
-                                    <div key={p.key}>
-                                        <div className='flex items-center justify-between gap-2'>
-                                            <span className='flex items-center gap-1.5 text-[12px] font-medium text-ink-soft'>
-                                                <KeyRound size={12} className={keySet ? "text-ok" : "text-ink-muted"} />
-                                                {p.label}
-                                                <span className={`text-[10px] font-normal ${keySet ? "text-ok" : "text-ink-muted"}`}>{keySet ? "key added" : "no key"}</span>
-                                            </span>
-                                            <span className='text-[12px] text-ink shrink-0'>
-                                                {perUsed.toLocaleString()} used · <span className='text-ink-soft'>{fmtPercent(perPercent)} of total</span>
-                                            </span>
-                                        </div>
-                                        <div className='h-2 rounded-full bg-line mt-1.5 overflow-hidden'>
-                                            <div
-                                                className='h-full rounded-full bg-brand-2 transition-all duration-500'
-                                                style={{ width: `${Math.min(100, Math.max(0, perPercent))}%` }}
-                                            />
-                                        </div>
-                                        <p className='text-[10px] text-ink-muted mt-1'>{p.help}</p>
+                                    <div
+                                        key={p.key}
+                                        title={keySet ? `${p.label} key connected` : `${p.label} key not added yet`}
+                                        className='flex items-center justify-between gap-3 px-4 py-2.5'
+                                    >
+                                        <span className='flex items-center gap-2.5 min-w-0'>
+                                            <ProviderIcon provider={p.key} size={24} />
+                                            <span className='text-[12.5px] font-medium text-ink truncate'>{p.label}</span>
+                                        </span>
+                                        <span className='text-[12px] text-ink-soft shrink-0'>
+                                            <span className='font-semibold text-ink'>{perUsed.toLocaleString()}</span> credits
+                                        </span>
                                     </div>
                                 )
                             })}
                         </div>
 
-                        {Array.isArray(userData.recentTransactions) && userData.recentTransactions.length > 0 && (
-                            <div className='mt-5'>
-                                <p className='text-[12px] font-medium text-ink-soft mb-2'>Recent usage</p>
-                                <div className='flex flex-col gap-1.5'>
-                                    {userData.recentTransactions.map((t, i) => (
-                                        <div key={i} className='flex items-center justify-between gap-2 text-[11px] rounded-lg bg-input border border-line px-3 py-1.5'>
-                                            <span className='text-ink-soft capitalize'>{t.agent} <span className='text-ink-muted normal-case'>· {t.provider}</span></span>
-                                            <span className={t.type === "refund" ? "text-ok" : "text-bad"}>
-                                                {t.type === "refund" ? `+${t.credits} refunded` : `-${t.credits}`}
-                                                <span className='text-ink-muted ml-2'>{new Date(t.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
+                        {/* Collapsible recent activity */}
+                        {history.length > 0 && (
+                            <div className='mt-3.5 rounded-2xl border border-line bg-surface overflow-hidden'>
+                                <button
+                                    type='button'
+                                    onClick={() => setHistoryOpen((v) => !v)}
+                                    aria-expanded={historyOpen}
+                                    aria-controls='credits-history'
+                                    className='w-full flex items-center justify-between gap-2 px-4 py-3 bg-transparent border-none cursor-pointer text-left'
+                                >
+                                    <span className='flex items-center gap-2 text-[12.5px] font-semibold text-ink'>
+                                        <Clock size={14} className='text-ink-soft' />
+                                        Recent Activity
+                                        <span className='text-[11px] font-normal text-ink-muted'>({history.length})</span>
+                                    </span>
+                                    <ChevronDown
+                                        size={15}
+                                        className={`text-ink-muted transition-transform duration-200 ${historyOpen ? "rotate-180" : ""}`}
+                                    />
+                                </button>
+                                <AnimatePresence initial={false}>
+                                    {historyOpen && (
+                                        <motion.div
+                                            id='credits-history'
+                                            initial={{ height: 0, opacity: 0 }}
+                                            animate={{ height: "auto", opacity: 1 }}
+                                            exit={{ height: 0, opacity: 0 }}
+                                            transition={{ duration: 0.2, ease: "easeOut" }}
+                                            className='overflow-hidden'
+                                        >
+                                            <div className='border-t border-line max-h-[190px] overflow-y-auto divide-y divide-line'>
+                                                {history.map((t, i) => (
+                                                    <div key={i} className='flex items-center justify-between gap-3 px-4 py-2.5'>
+                                                        <div className='min-w-0'>
+                                                            <p className='text-[12px] font-medium text-ink truncate capitalize'>
+                                                                {t.agent}
+                                                            </p>
+                                                            <p className='text-[10.5px] text-ink-muted truncate'>
+                                                                {t.provider} · {new Date(t.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                                                            </p>
+                                                        </div>
+                                                        <span className={`shrink-0 text-[12px] font-semibold ${t.type === "refund" ? "text-ok" : "text-bad"}`}>
+                                                            {t.type === "refund" ? `+${t.credits}` : `-${t.credits}`}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         )}
-
-                        <p className='mt-4 text-[10px] leading-relaxed text-ink-muted'>
-                            Per-key usage is tracked per generation from now on; the total used includes activity from before per-key tracking. Credits are charged only once a file is delivered.
-                        </p>
                     </motion.div>
                 </motion.div>
             )}

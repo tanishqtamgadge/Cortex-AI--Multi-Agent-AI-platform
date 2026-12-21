@@ -113,7 +113,7 @@ function Artifact() {
       if (collapsed && !onClose) {
         return (
           <div className='hidden lg:flex h-full border-l border-line bg-surface flex-col items-center py-4 gap-3 shrink-0'>
-            <button className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={() => setCollapsed(false)}>
+            <button type='button' aria-label='Expand artifact panel' title='Expand artifact panel' className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={() => setCollapsed(false)}>
               <PanelRightOpen size={16} />
             </button>
             <div className='flex items-center gap-2 flex-1 min-w-0'>
@@ -143,7 +143,7 @@ function Artifact() {
       return (
         <div className='flex flex-col h-full bg-surface'>
           <div className='h-14 px-4 border-b border-line flex items-center gap-3 shrink-0'>
-            <button className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={onClose ?? (() => setCollapsed(true))}>
+            <button type='button' aria-label={onClose ? 'Close artifact panel' : 'Collapse artifact panel'} title={onClose ? 'Close' : 'Collapse'} className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={onClose ?? (() => setCollapsed(true))}>
               {onClose ? <X size={15}/> : <PanelRightClose size={16} />}
             </button>
             <div className='flex items-center gap-2 flex-1 min-w-0'>
@@ -154,6 +154,8 @@ function Artifact() {
             </div>
             <div className='flex items-center gap-1 shrink-0'>
               <button
+                type='button'
+                aria-label='Copy download link'
                 onClick={copyPdfLink}
                 disabled={!pdfUrl}
                 title='Copy download link'
@@ -199,7 +201,7 @@ function Artifact() {
         {!collapsed ? <div className='flex flex-col h-full bg-surface'>
 
           <div className='h-14 px-4 border-b border-line flex items-center gap-3 shrink-0'>
-            <button className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={onClose ?? (() => setCollapsed(true))}>
+            <button type='button' aria-label={onClose ? 'Close artifact panel' : 'Collapse artifact panel'} title={onClose ? 'Close' : 'Collapse'} className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={onClose ?? (() => setCollapsed(true))}>
               {onClose?<X size={15}/>:<PanelRightClose size={16} />}
             </button>
             <div className='flex items-center gap-2 flex-1 min-w-0'>
@@ -211,6 +213,9 @@ function Artifact() {
 
             <div className='flex items-center gap-1 shrink-0'>
               <button
+                type='button'
+                aria-label='Copy file'
+                title='Copy file'
                 onClick={handleCopy}
                 className='flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-ink-muted hover:text-ink hover:bg-hover rounded-lg transition-colors duration-150 bg-transparent border-none cursor-pointer'
               >
@@ -220,6 +225,8 @@ function Artifact() {
             {canPreview &&
               <div className='flex items-center gap-1 bg-input border border-line p-1 rounded-lg'>
                 <button
+                  type='button'
+                  aria-pressed={tab === "code"}
                   onClick={() => setTab("code")}
                   className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150
                   ${tab === "code" ? "bg-brand-solid text-white" : "text-ink-soft hover:text-ink"}`}
@@ -227,6 +234,8 @@ function Artifact() {
                   <Code2 size={11} /> Code
                 </button>
                 <button
+                  type='button'
+                  aria-pressed={tab === "preview"}
                   onClick={() => setTab("preview")}
                   className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150
                   ${tab === "preview" ? "bg-brand-solid text-white" : "text-ink-soft hover:text-ink"}`}
@@ -240,6 +249,7 @@ function Artifact() {
             {
               artifacts[0]?.files?.map((f, index) => (
                 <button
+                  type='button'
                   key={f.name || index}
                   onClick={() => setActiveFile(index)}
                   className={`px-4 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 border-r border-line relative cursor-pointer bg-transparent   ${activeFile === index ? "text-brand-ink" : "text-ink-muted hover:text-ink"}`}
@@ -287,7 +297,7 @@ function Artifact() {
 
         </div> :
           <div className='hidden lg:flex h-full border-l border-line bg-surface flex-col items-center py-4 gap-3 shrink-0'>
-            <button className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={() => setCollapsed(false)}>
+            <button type='button' aria-label='Expand artifact panel' title='Expand artifact panel' className='flex items-center justify-center w-7 h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0' onClick={() => setCollapsed(false)}>
               <PanelRightOpen size={16} />
             </button>
             <div className='flex items-center gap-2 flex-1 min-w-0'>
@@ -312,6 +322,8 @@ function Artifact() {
     <>
 
       <button
+        type='button'
+        aria-label='Open artifact panel'
         onClick={() => setMobileOpen(true)}
         className="lg:hidden fixed bottom-24 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-solid hover:bg-brand-solid/90 text-white text-[12px] font-medium shadow-[var(--shadow-brand)] border-none cursor-pointer transition-colors duration-150"
 

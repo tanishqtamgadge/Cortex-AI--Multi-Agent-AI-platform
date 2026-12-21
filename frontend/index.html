@@ -11,7 +11,7 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem("cortex-theme");
+          var stored = localStorage.getItem("cortex-theme") || localStorage.getItem("cortex_theme");
           var theme =
             stored === "light" || stored === "dark"
               ? stored
@@ -20,7 +20,7 @@
                 : "light";
           document.documentElement.setAttribute("data-theme", theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", theme === "dark" ? "#171923" : "#f6f7fb");
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#14131d" : "#f6f7fb");
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");
         }

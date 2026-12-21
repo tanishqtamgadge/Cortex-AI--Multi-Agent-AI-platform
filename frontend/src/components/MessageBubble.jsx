@@ -1,4 +1,5 @@
-import { Check, Copy, ExternalLink, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { Check, Copy, ExternalLink, RotateCcw, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { BrandLogo } from './Brand'
 import { useEffect, useMemo, useState } from 'react'
 import { getSignedFileUrl, fileToken } from '../features/fileUrl'
 import Markdown from 'react-markdown'
@@ -65,15 +66,13 @@ function MessageBubble({ role, content, images }) {
       <div className={`min-w-0 ${isUser ? "max-w-[78%] md:max-w-[68%]" : "w-full"}`}>
         {!isUser && (
           <div className='flex items-center gap-2.5 mb-2.5'>
-            <div className='flex items-center justify-center w-6 h-6 rounded-lg bg-brand-solid shrink-0'>
-              <Sparkles size={13} className="text-white" />
-            </div>
+            <BrandLogo size={24} />
             <span className='text-[13px] font-semibold text-ink-soft tracking-tight'>CortexAI</span>
           </div>
         )}
       <div className={`break-words overflow-hidden leading-relaxed
         ${isUser
-          ? "chat-prose px-4 py-2.5 rounded-[20px] rounded-br-md bg-brand-solid text-white shadow-[var(--shadow-brand)]"
+          ? "chat-prose px-4 py-2.5 rounded-2xl rounded-br-md bg-brand-solid text-white shadow-[var(--shadow-card)]"
           : "chat-prose text-ink text-[15px] leading-[1.75]"
         }`}>
 
@@ -172,7 +171,7 @@ function MessageBubble({ role, content, images }) {
             },
             code: ({ className, children }) => {
               const value = String(children).trim()
-              
+
 
               if (!className) {
                 return (
@@ -188,10 +187,10 @@ function MessageBubble({ role, content, images }) {
               return (
                 <div className='my-4 overflow-hidden rounded-xl border border-[var(--code-line)] bg-[var(--code-bg)]'>
                   <div className='flex items-center justify-between bg-[var(--code-head)] border-b border-[var(--code-line)] px-4 py-2'>
-                    <span className='uppercase text-xs text-slate-400'>
+                    <span className='uppercase tracking-wider text-[11px] font-medium text-[color:var(--code-muted)]'>
                       {language}
                     </span>
-                    <button className='flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition-colors' 
+                    <button type='button' aria-label='Copy code' title='Copy code' className='flex items-center gap-1 text-[11px] text-[color:var(--code-muted)] hover:text-[color:var(--code-text)] transition-colors bg-transparent border-none cursor-pointer'
                     onClick={() => copyCode(value)}>
                       {
                         copiedCode == value ?
@@ -271,7 +270,8 @@ function MessageBubble({ role, content, images }) {
       {lightBox &&
         <div onClick={() => setLightBox(null)} className='fixed inset-0 z-50 bg-[var(--overlay-strong)] backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out'>
           <button
-            className='absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2'
+            type='button' aria-label='Close image preview'
+            className='absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2 border-none cursor-pointer'
             onClick={() => setLightBox(null)}
           >
             <X />

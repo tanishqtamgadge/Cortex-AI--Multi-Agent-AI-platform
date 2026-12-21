@@ -25,7 +25,7 @@ const data=await getMessages(selectedConversation?._id)
   getMesg()
   },[selectedConversation, dispatch])
   return (
-    <div className='flex-1 flex flex-col min-w-0 bg-canvas'>
+    <div className='relative flex-1 flex flex-col min-w-0 bg-canvas bg-[radial-gradient(60%_45%_at_80%_0%,var(--glow),transparent_70%)]'>
       <Nav/>
       <MessageList/>
       <ChatInput/>

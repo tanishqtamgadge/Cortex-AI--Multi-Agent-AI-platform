@@ -9,7 +9,7 @@
    text-brand, text-brand-ink, text-ok, text-bad, text-coin, text-error,
    border-line, border-brand, ring-brand, shadow-card, shadow-pop.
    Theme is switched by [data-theme] on <html> (utils/theme.js).
-   Light = Premium Soft-Light Lavender · Dark = Soft Graphite.
+   Light = Premium Lavender · Dark = Soft Purple Graphite.
    ============================================================ */
 :root,
 :root[data-theme="light"] {
@@ -26,48 +26,54 @@
   --accent: #7257e8;
   --accent-2: #9278f5;
   --accent-light: #eeeafe;
+  --accent-fill: #7257e8;
   --success: #159a75;
   --error: #dc535d;
   --coin: #b45309;
-  --glow: rgba(114, 87, 232, 0.10);
+  --glow: rgba(114, 87, 232, 0.08);
   --overlay: rgba(32, 35, 52, 0.38);
   --overlay-strong: rgba(32, 35, 52, 0.55);
-  --shadow-card-value: 0 1px 2px rgba(32, 35, 52, 0.04), 0 8px 24px rgba(32, 35, 52, 0.05);
-  --shadow-pop-value: 0 24px 60px rgba(32, 35, 52, 0.18), 0 4px 16px rgba(32, 35, 52, 0.08);
-  --shadow-brand-value: 0 6px 18px rgba(114, 87, 232, 0.28);
+  --shadow-card-value: 0 1px 2px rgba(32, 35, 52, 0.04), 0 4px 16px rgba(32, 35, 52, 0.05);
+  --shadow-pop-value: 0 16px 40px rgba(32, 35, 52, 0.16), 0 2px 8px rgba(32, 35, 52, 0.06);
+  --shadow-brand-value: 0 2px 8px rgba(114, 87, 232, 0.22);
   /* Code blocks stay dark in both themes (oneDark syntax colors need it) */
-  --code-bg: #141826;
-  --code-head: #1d2233;
-  --code-line: rgba(255, 255, 255, 0.10);
+  --code-bg: #14131d;
+  --code-head: #1d1b29;
+  --code-line: rgba(240, 237, 250, 0.10);
+  --code-text: #f0edfa;
+  --code-muted: #a9a3c2;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --app-bg: #171923;
-  --canvas: #171923;
-  --sidebar: #1c1f2c;
-  --surface: #1f2333;
-  --surface-2: #252a3d;
-  --hover-bg: #2a2647;
-  --text: #eceef6;
-  --text-2: #a7adc0;
-  --text-muted: #7e8698;
-  --border: #2d3247;
-  --accent: #8b76f2;
-  --accent-2: #a78bfa;
-  --accent-light: #2b2647;
-  --success: #2bbf97;
-  --error: #f0717c;
-  --coin: #f5b544;
-  --glow: rgba(139, 118, 242, 0.14);
-  --overlay: rgba(5, 6, 10, 0.55);
-  --overlay-strong: rgba(5, 6, 10, 0.72);
-  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22);
-  --shadow-pop-value: 0 24px 60px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-brand-value: 0 6px 18px rgba(139, 118, 242, 0.35);
-  --code-bg: #11141f;
-  --code-head: #191d2b;
-  --code-line: rgba(255, 255, 255, 0.10);
+  --app-bg: #14131d;
+  --canvas: #14131d;
+  --sidebar: #1d1b29;
+  --surface: #1d1b29;
+  --surface-2: #262334;
+  --hover-bg: #2a263a;
+  --text: #f0edfa;
+  --text-2: #b3adc7;
+  --text-muted: #8b85a3;
+  --border: #322e44;
+  --accent: #a18aff;
+  --accent-2: #b9a6ff;
+  --accent-light: #2c2547;
+  --accent-fill: #7257e8;
+  --success: #3ecf9a;
+  --error: #ff7a87;
+  --coin: #f5c15a;
+  --glow: rgba(161, 138, 255, 0.10);
+  --overlay: rgba(6, 5, 12, 0.62);
+  --overlay-strong: rgba(6, 5, 12, 0.78);
+  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.20);
+  --shadow-pop-value: 0 16px 40px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.30);
+  --shadow-brand-value: 0 2px 8px rgba(161, 138, 255, 0.24);
+  --code-bg: #101017;
+  --code-head: #1d1b29;
+  --code-line: rgba(240, 237, 250, 0.10);
+  --code-text: #f0edfa;
+  --code-muted: #a9a3c2;
   color-scheme: dark;
 }
 
@@ -96,8 +102,9 @@
   --color-brand-2: var(--accent-2);
   --color-brand-soft: var(--accent-light);
   --color-brand-ink: var(--accent);
-  --color-brand-solid: var(--accent);
+  --color-brand-solid: var(--accent-fill);
   --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
   --color-accent2: var(--accent-2);
   --color-accentlight: var(--accent-light);
   --color-ok: var(--success);
@@ -108,7 +115,7 @@
   --color-coin: var(--coin);
   --shadow-card: var(--shadow-card-value);
   --shadow-pop: var(--shadow-pop-value);
-  --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* ---- Per-agent accent tones (utils/agents.js AGENT_TONES) ---- */
@@ -133,6 +140,17 @@
 .agent-icon {
   background-color: color-mix(in srgb, var(--agent) 12%, transparent);
   color: var(--agent);
+}
+
+:root[data-theme="dark"] .agent-auto { --agent: #a9b0c7; }
+:root[data-theme="dark"] .agent-chat { --agent: #a18aff; }
+:root[data-theme="dark"] .agent-search { --agent: #38bdf8; }
+:root[data-theme="dark"] .agent-coding { --agent: #34d399; }
+:root[data-theme="dark"] .agent-pdf { --agent: #fb7185; }
+:root[data-theme="dark"] .agent-ppt { --agent: #fb923c; }
+:root[data-theme="dark"] .agent-vision { --agent: #f472b6; }
+:root[data-theme="dark"] .agent-active {
+  color: #14131d;
 }
 
 html,
