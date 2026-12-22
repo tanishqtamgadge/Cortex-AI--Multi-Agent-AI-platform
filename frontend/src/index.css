@@ -203,7 +203,7 @@ body {
 
 .chat-prose ul > li::marker,
 .chat-prose ol > li::marker {
-  color: var(--accent);
+  color: inherit;
 }
 
 .chat-prose input[type="checkbox"] {

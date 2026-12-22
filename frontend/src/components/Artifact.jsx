@@ -1,4 +1,4 @@
-import { Check, Code2, Copy, Download, Eye, FileText, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
+import { Check, Code2, Copy, Download, Eye, FileText, PanelRightClose, PanelRightOpen, Presentation, X } from 'lucide-react'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { AnimatePresence, easeInOut, motion } from "motion/react"
@@ -147,10 +147,10 @@ function Artifact() {
               {onClose ? <X size={15}/> : <PanelRightClose size={16} />}
             </button>
             <div className='flex items-center gap-2 flex-1 min-w-0'>
-              <div className='flex items-center justify-center w-6 h-6 rounded-md bg-bad/10 border border-bad/20 shrink-0'>
-                <FileText className="text-bad" size={12} />
-              </div>
-              <div className='text-[13px] font-medium text-ink truncate'>{artifact?.title}.{isPpt ? "pptx" : "pdf"}</div>
+              {isPpt
+                ? <Presentation className="text-orange-600 shrink-0" size={16} />
+                : <FileText className="text-bad shrink-0" size={16} />}
+              <div className='text-[14px] font-medium text-ink truncate'>{artifact?.title}.{isPpt ? "pptx" : "pdf"}</div>
             </div>
             <div className='flex items-center gap-1 shrink-0'>
               <button
@@ -178,8 +178,14 @@ function Artifact() {
           </div>
           {isPpt ? (
             <div className='flex-1 flex flex-col items-center justify-center gap-4 px-8 text-center'>
-              <FileText className="text-bad" size={40} />
-              <p className='text-sm text-ink-soft'>PPTX files can't be previewed here — download to open in PowerPoint or Google Slides.</p>
+              <span className='flex items-center justify-center w-16 h-16 rounded-2xl bg-orange-500/10 shrink-0'>
+                <Presentation className="text-orange-600" size={30} />
+              </span>
+              <div>
+                <p className='text-[15px] font-medium text-ink'>{artifact?.title}</p>
+                <p className='text-[12px] text-ink-muted mt-1'>PowerPoint Presentation</p>
+              </div>
+              <p className='text-sm text-ink-soft max-w-[320px]'>PPTX files can't be previewed here — download to open in PowerPoint or Google Slides.</p>
               {pdfUrl ? (
                 <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className='inline-flex items-center gap-1.5 px-4 py-2 text-[12px] font-medium text-white bg-brand-solid hover:bg-brand-solid/90 shadow-[var(--shadow-brand)] rounded-lg transition-all no-underline'>
                   <Download size={14} /> Download PPT
@@ -205,10 +211,8 @@ function Artifact() {
               {onClose?<X size={15}/>:<PanelRightClose size={16} />}
             </button>
             <div className='flex items-center gap-2 flex-1 min-w-0'>
-              <div className='flex items-center justify-center w-6 h-6 rounded-md bg-brand-soft border border-brand/15 shrink-0'>
-                <Code2 className="text-brand-ink" size={12} />
-              </div>
-              <div className='text-[13px] font-medium text-ink truncate'>{artifacts[0]?.title}</div>
+              <Code2 className="text-brand-ink shrink-0" size={16} />
+              <div className='text-[14px] font-medium text-ink truncate'>{artifacts[0]?.title}</div>
             </div>
 
             <div className='flex items-center gap-1 shrink-0'>
@@ -223,13 +227,13 @@ function Artifact() {
               </button>
             </div>
             {canPreview &&
-              <div className='flex items-center gap-1 bg-input border border-line p-1 rounded-lg'>
+              <div className='flex items-center gap-0.5 bg-input border border-line p-0.5 rounded-full'>
                 <button
                   type='button'
                   aria-pressed={tab === "code"}
                   onClick={() => setTab("code")}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150
-                  ${tab === "code" ? "bg-brand-solid text-white" : "text-ink-soft hover:text-ink"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium rounded-full transition-colors duration-150
+                  ${tab === "code" ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"}`}
                 >
                   <Code2 size={11} /> Code
                 </button>
@@ -237,8 +241,8 @@ function Artifact() {
                   type='button'
                   aria-pressed={tab === "preview"}
                   onClick={() => setTab("preview")}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150
-                  ${tab === "preview" ? "bg-brand-solid text-white" : "text-ink-soft hover:text-ink"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium rounded-full transition-colors duration-150
+                  ${tab === "preview" ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"}`}
                 >
                   <Eye size={11} /> Preview
                 </button>
@@ -345,15 +349,19 @@ function Artifact() {
 
 
       <motion.div
-        initial={{ width: artifacts[0]?.type === "PDF" ? 560 : 400 }}
-        animate={{ width: collapsed ? 48 : (artifacts[0]?.type === "PDF" ? 560 : 400) }}
+        initial={{ width: artifacts[0]?.type === "PDF" || artifacts[0]?.type === "PPT" ? 560 : 520 }}
+        animate={{ width: collapsed ? 48 : (artifacts[0]?.type === "PDF" || artifacts[0]?.type === "PPT" ? 560 : 520) }}
         transition={{
           duration: 0.25,
           ease: easeInOut
         }}
-        className='hidden lg:flex h-full border-l border-line flex-col overflow-hidden shrink-0 '>
+        className={`hidden lg:flex h-full shrink-0 overflow-hidden ${collapsed ? "" : "p-3 pl-2"}`}>
 
-        {renderPanel()}
+        {collapsed ? renderPanel() : (
+          <div className='flex flex-1 min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-pop)]'>
+            {renderPanel()}
+          </div>
+        )}
       </motion.div>
     </>
   )

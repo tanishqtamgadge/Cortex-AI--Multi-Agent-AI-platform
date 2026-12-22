@@ -100,11 +100,11 @@ function MessageList() {
                     </div>
                 </div>
             ) : (
-                <div className='space-y-7 w-full max-w-[820px] mx-auto'>
+                <div className='space-y-8 w-full max-w-[768px] mx-auto'>
 
                     {messages?.map((msg, i) => (
                         <div key={msg?._id || i}>
-                            <MessageBubble role={msg?.role} content={msg?.content} images={msg.images || []} />
+                            <MessageBubble role={msg?.role} content={msg?.content} images={msg.images || []} artifacts={msg.artifacts || []} />
                         </div>
                     ))}
 

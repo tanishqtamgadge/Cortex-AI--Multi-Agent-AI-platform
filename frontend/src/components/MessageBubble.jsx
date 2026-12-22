@@ -1,25 +1,61 @@
-import { Check, Copy, ExternalLink, RotateCcw, ThumbsDown, ThumbsUp, X } from 'lucide-react'
-import { BrandLogo } from './Brand'
+import { Check, ChevronRight, Code2, Copy, Download, ExternalLink, FileText, Presentation, RotateCcw, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { getSignedFileUrl, fileToken } from '../features/fileUrl'
+import { setArtifacts } from '../redux/messageSlice'
+import CodeBlock from './CodeBlock'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { motion } from 'motion/react'
 import { safeHttpUrl, safeLinkUrl } from '../utils/url'
-function MessageBubble({ role, content, images }) {
-  const isUser = role === "user"
+
+const IMAGE_CLASS = 'block w-full max-w-[512px] h-auto rounded-2xl cursor-zoom-in hover:opacity-95 transition-opacity duration-150 my-3'
+
+function artifactMeta(artifact) {
+  if (artifact?.type === 'PDF') return { Icon: FileText, label: 'PDF Document', className: 'bg-bad/10 text-bad' }
+  if (artifact?.type === 'PPT') return { Icon: Presentation, label: 'PowerPoint Presentation', className: 'bg-orange-500/10 text-orange-600' }
+  return { Icon: Code2, label: 'Code Project', className: 'bg-brand-soft text-brand-ink' }
+}
+
+// ChatGPT canvas-style card shown inline in the message flow. Clicking
+// it opens the artifact in the side panel (same setArtifacts flow the
+// auto-open on generation already uses).
+function ArtifactCard({ artifact, onOpen }) {
+  const { Icon, label, className } = artifactMeta(artifact)
+  return (
+    <button
+      type='button'
+      onClick={onOpen}
+      aria-label={`Open ${artifact?.title || label}`}
+      className='w-full flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left shadow-[var(--shadow-card)] hover:bg-hover transition-colors duration-150 cursor-pointer'
+    >
+      <span className={`flex items-center justify-center w-10 h-10 rounded-xl shrink-0 ${className}`}>
+        <Icon size={18} />
+      </span>
+      <span className='flex-1 min-w-0'>
+        <span className='block text-[14px] font-medium text-ink truncate'>{artifact?.title || 'Untitled'}</span>
+        <span className='block text-[12px] text-ink-muted truncate'>{label}</span>
+      </span>
+      <ChevronRight size={16} className='text-ink-muted shrink-0' />
+    </button>
+  )
+}
+
+function MessageBubble({ role, content, images, artifacts }) {
+  const isUser = role === 'user'
+  const dispatch = useDispatch()
   const safeImages = Array.isArray(images) ? images.map((img) => safeHttpUrl(img)).filter(Boolean) : []
+  const safeArtifacts = Array.isArray(artifacts)
+    ? artifacts.filter((a) => a && (a.title || a.type || a.url || a.fileKey))
+    : []
   const [lightBox, setLightBox] = useState(null)
-  const [copiedCode, setCopiedCode] = useState("")
   const [copiedMsg, setCopiedMsg] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
   // Generated files are stored as cortex-file://<key> tokens (signed URLs
   // expire). Resolve them to fresh signed URLs before rendering, so old
   // conversations keep working forever.
-  const tokenKeys = useMemo(() => [...new Set([...String(content || "").matchAll(/cortex-file:\/\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]))], [content])
+  const tokenKeys = useMemo(() => [...new Set([...String(content || '').matchAll(/cortex-file:\/\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]))], [content])
   const [signedMap, setSignedMap] = useState({})
   useEffect(() => {
     if (!tokenKeys.length) return
@@ -30,260 +66,210 @@ function MessageBubble({ role, content, images }) {
     return () => { cancelled = true }
   }, [tokenKeys])
   const resolvedContent = useMemo(() => {
-    let out = String(content || "")
-    for (const k of tokenKeys) out = out.split(fileToken(k)).join(signedMap[k] || "")
+    let out = String(content || '')
+    for (const k of tokenKeys) out = out.split(fileToken(k)).join(signedMap[k] || '')
     return out
   }, [content, tokenKeys, signedMap])
 
-  const copyCode = async (code) => {
-    await navigator.clipboard.writeText(code)
-    setCopiedCode(code)
-    setTimeout(() => {
-      setCopiedCode("")
-    }, 2000)
-  }
-
   const copyAnswer = async () => {
     try {
-      await navigator.clipboard.writeText(resolvedContent || "")
+      await navigator.clipboard.writeText(resolvedContent || '')
       setCopiedMsg(true)
       setTimeout(() => setCopiedMsg(false), 2000)
     } catch { /* clipboard unavailable */ }
   }
 
   const regenerate = () => {
-    window.dispatchEvent(new CustomEvent("cortex:regenerate"))
+    window.dispatchEvent(new CustomEvent('cortex:regenerate'))
   }
 
+  const renderInlineImage = (src, alt) => (
+    <img
+      src={src}
+      alt={alt || 'Image'}
+      referrerPolicy='no-referrer'
+      onClick={() => setLightBox(src)}
+      loading='lazy'
+      onError={(e) => e.currentTarget.remove()}
+      className={IMAGE_CLASS}
+    />
+  )
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-      className={`group flex ${isUser ? "justify-end" : "justify-start"}`}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+      className={`group flex ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div className={`min-w-0 ${isUser ? "max-w-[78%] md:max-w-[68%]" : "w-full"}`}>
-        {!isUser && (
-          <div className='flex items-center gap-2.5 mb-2.5'>
-            <BrandLogo size={24} />
-            <span className='text-[13px] font-semibold text-ink-soft tracking-tight'>CortexAI</span>
-          </div>
-        )}
-      <div className={`break-words overflow-hidden leading-relaxed
-        ${isUser
-          ? "chat-prose px-4 py-2.5 rounded-2xl rounded-br-md bg-brand-solid text-white shadow-[var(--shadow-card)]"
-          : "chat-prose text-ink text-[15px] leading-[1.75]"
-        }`}>
+      <div className={`min-w-0 ${isUser ? 'max-w-[80%] md:max-w-[70%]' : 'w-full'}`}>
+        <div className={`break-words overflow-hidden
+          ${isUser
+            ? 'chat-prose rounded-3xl bg-brand-soft px-5 py-3 text-ink text-[15px] leading-relaxed'
+            : 'chat-prose text-ink text-[16px] leading-[1.65]'
+          }`}>
 
+          {safeImages.length > 0 && (
+            <div className='flex flex-wrap gap-3'>
+              {safeImages.map((img, i) => (
+                <span key={i} className='block w-full max-w-[512px]'>
+                  {renderInlineImage(img, `Generated image ${i + 1}`)}
+                </span>
+              ))}
+            </div>
+          )}
 
-        {safeImages.length > 0 && (
-          <div className='flex flex-wrap gap-3 mt-4'>
-            {safeImages.map((img, i) => (
-              <img
+          <Markdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              h1: ({ children }) => (
+                <h1 className='text-[20px] leading-snug font-bold mt-6 mb-2 tracking-tight'>{children}</h1>
+              ),
+              h2: ({ children }) => (
+                <h2 className='text-[17px] leading-snug font-semibold mt-5 mb-2 tracking-tight'>{children}</h2>
+              ),
+              h3: ({ children }) => (
+                <h3 className='text-[16px] leading-snug font-semibold mt-4 mb-1.5'>{children}</h3>
+              ),
+              h4: ({ children }) => (
+                <h4 className='text-[15px] leading-snug font-semibold mt-3 mb-1'>{children}</h4>
+              ),
+              p: ({ children }) => (
+                <p className='mb-3 last:mb-0 whitespace-pre-wrap break-words'>{children}</p>
+              ),
+              ul: ({ children }) => (
+                <ul className='list-disc pl-6 space-y-1.5 my-3'>{children}</ul>
+              ),
+              ol: ({ children }) => (
+                <ol className='list-decimal pl-6 space-y-1.5 my-3'>{children}</ol>
+              ),
+              li: ({ children }) => (
+                <li className='leading-[1.65]'>{children}</li>
+              ),
+              blockquote: ({ children }) => (
+                <blockquote className={`border-l-[3px] pl-4 my-4 ${isUser ? 'border-brand/40 text-ink-soft' : 'border-brand/50 text-ink-soft'}`}>{children}</blockquote>
+              ),
+              hr: () => (
+                <hr className={`my-6 ${isUser ? 'border-brand/20' : 'border-line'}`} />
+              ),
+              strong: ({ children }) => (
+                <strong className='font-semibold text-ink'>{children}</strong>
+              ),
+              pre: ({ children }) => <>{children}</>,
+              table: ({ children }) => (
+                <div className='overflow-x-auto my-4 rounded-xl border border-line'>
+                  <table className='min-w-full text-[14px] leading-relaxed'>
+                    {children}
+                  </table>
+                </div>
+              ),
+              th: ({ children }) => (
+                <th className='px-4 py-2.5 text-left font-medium text-ink bg-input'>
+                  {children}
+                </th>
+              ),
+              td: ({ children }) => (
+                <td className='px-4 py-2.5 border-t border-line text-ink'>
+                  {children}
+                </td>
+              ),
+              a: ({ href, children }) => {
+                const safeHref = safeLinkUrl(href)
+                if (!safeHref) return <span>{children}</span>
+                return (
+                  <a href={safeHref}
+                    target='_blank'
+                    rel='noopener noreferrer nofollow'
+                    className='text-brand-ink underline decoration-brand/40 underline-offset-2 hover:decoration-brand/80 transition-colors inline-flex items-center gap-1 break-all'
+                  >
+                    {children}
+                    <ExternalLink size={12} className='shrink-0' />
+                  </a>
+                )
+              },
+              code: ({ className, children }) => {
+                const value = String(children)
+                const language = className ? className.replace('language-', '') : ''
+                // Fenced blocks carry a language class (or span multiple
+                // lines); everything else is inline code.
+                if (className || value.includes('\n')) {
+                  return <CodeBlock language={language} code={value.replace(/\n$/, '')} />
+                }
+                return (
+                  <code className={`px-1.5 py-0.5 rounded-md font-mono text-[0.85em] ${isUser ? 'bg-white/60 text-ink' : 'bg-hover text-ink'}`}>
+                    {value}
+                  </code>
+                )
+              },
+              img: ({ src, alt }) => {
+                const safeSrc = safeHttpUrl(src)
+                if (!safeSrc) return null
+                return renderInlineImage(safeSrc, alt)
+              },
+            }}
+          >
+            {resolvedContent}
+          </Markdown>
+        </div>
+
+        {!isUser && safeArtifacts.length > 0 && (
+          <div className='mt-4 space-y-2.5 max-w-[440px]'>
+            {safeArtifacts.map((artifact, i) => (
+              <ArtifactCard
                 key={i}
-                src={img}
-                alt={`Generated image ${i + 1}`}
-                referrerPolicy="no-referrer"
-                onClick={() => setLightBox(img)}
-                loading="lazy"
-                onError={(e) => e.currentTarget.remove()}
-                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-line cursor-zoom-in hover:opacity-90 transition my-2"
-
+                artifact={artifact}
+                onOpen={() => dispatch(setArtifacts([artifact]))}
               />
             ))}
           </div>
         )}
 
-
-        <Markdown
-          remarkPlugins={[remarkGfm]}
-          components={{
-            h1: ({ children }) => (
-              <h1 className='text-[21px] leading-snug font-bold mt-6 mb-3 tracking-tight'>{children}</h1>
-            ),
-            h2: ({ children }) => (
-              <h2 className='text-[18px] leading-snug font-semibold mt-5 mb-2 tracking-tight'>{children}</h2>
-            ),
-            h3: ({ children }) => (
-              <h3 className='text-[16px] leading-snug font-semibold mt-4 mb-1.5'>{children}</h3>
-            ),
-            h4: ({ children }) => (
-              <h4 className='text-[15px] leading-snug font-semibold mt-3 mb-1'>{children}</h4>
-            ),
-            p: ({ children }) => (
-              <p className='mb-3 last:mb-0 whitespace-pre-wrap break-words'>{children}</p>
-            ),
-            ul: ({ children }) => (
-              <ul className='list-disc pl-6 space-y-1.5 my-3'>{children}</ul>
-            ),
-            ol: ({ children }) => (
-              <ol className='list-decimal pl-6 space-y-1.5 my-3'>{children}</ol>
-            ),
-            li: ({ children }) => (
-              <li className='leading-[1.7]'>{children}</li>
-            ),
-            blockquote: ({ children }) => (
-              <blockquote className={`border-l-[3px] pl-4 my-4 ${isUser ? "border-white/50 text-white/90" : "border-brand/50 text-ink-soft"}`}>{children}</blockquote>
-            ),
-            hr: () => (
-              <hr className={`my-6 ${isUser ? "border-white/25" : "border-line"}`} />
-            ),
-            strong: ({ children }) => (
-              <strong className={`font-semibold ${isUser ? "text-white" : "text-ink"}`}>{children}</strong>
-            ),
-            pre: ({ children }) => <>{children}</>,
-            table: ({ children }) => (
-              <div className='overflow-x-auto my-4'>
-                <table className={`min-w-full border ${isUser ? "border-white/20" : "border-line"}`}>
-                  {children}
-                </table>
-              </div>
-            ),
-            th: ({ children }) => (
-
-              <th className={`px-3 py-2 text-left ${isUser ? "border border-white/20 bg-white/10" : "border border-line bg-input"}`}>
-                {children}
-              </th>
-
-            ),
-            td: ({ children }) => (
-
-              <td className={`px-3 py-2 ${isUser ? "border border-white/20" : "border border-line"}`}>
-                {children}
-              </td>
-
-            ),
-
-            a: ({ href, children }) => {
-              const safeHref = safeLinkUrl(href)
-              if (!safeHref) return <span>{children}</span>
-              return (
-                <a href={safeHref}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className={`underline underline-offset-2 transition-colors inline-flex items-center gap-1 break-all ${isUser ? "text-white decoration-white/50 hover:decoration-white" : "text-brand-ink decoration-brand/40 hover:decoration-brand/80"}`}
-                >
-                  {children}
-                  <ExternalLink size={12} className="shrink-0" />
-                </a>
-              )
-            },
-            code: ({ className, children }) => {
-              const value = String(children).trim()
-
-
-              if (!className) {
-                return (
-                  <code className={`px-1.5 py-0.5 rounded-md border text-[13px] font-mono ${isUser ? "bg-white/15 border-white/25 text-white" : "bg-input border-line text-ink"}`}>
-                    {value}
-                  </code>
-                )
-
-              }
-
-              const language = className.replace("language-", "")
-
-              return (
-                <div className='my-4 overflow-hidden rounded-xl border border-[var(--code-line)] bg-[var(--code-bg)]'>
-                  <div className='flex items-center justify-between bg-[var(--code-head)] border-b border-[var(--code-line)] px-4 py-2'>
-                    <span className='uppercase tracking-wider text-[11px] font-medium text-[color:var(--code-muted)]'>
-                      {language}
-                    </span>
-                    <button type='button' aria-label='Copy code' title='Copy code' className='flex items-center gap-1 text-[11px] text-[color:var(--code-muted)] hover:text-[color:var(--code-text)] transition-colors bg-transparent border-none cursor-pointer'
-                    onClick={() => copyCode(value)}>
-                      {
-                        copiedCode == value ?
-                          <>
-                            <Check size={14}/>
-                            Copied
-                          </> :
-                          <><Copy size={14} />Copy</>
-                      }
-                    </button>
-                  </div>
-
-
-                  <SyntaxHighlighter
-                    language={language}
-                    style={oneDark}
-                    wrapLongLines
-                    showLineNumbers
-                    customStyle={{
-                      margin: 0,
-                      padding: "16px",
-                      background: "var(--code-bg)",
-                      fontSize: "13px",
-                    }}
-
-                  >
-                    {value}
-                  </SyntaxHighlighter>
-
-
-                </div>
-              )
-            },
-          img: ({ src, alt }) => {
-            const safeSrc = safeHttpUrl(src)
-            if (!safeSrc) return null;
-            return (
-              <img
-                src={safeSrc}
-                alt={alt || "Image"}
-                referrerPolicy="no-referrer"
-                onClick={() => setLightBox(safeSrc)}
-                loading="lazy"
-                onError={(e) => e.currentTarget.remove()}
-                className="w-full max-w-[420px] h-auto max-h-[420px] object-contain rounded-2xl border border-line cursor-zoom-in hover:opacity-90 transition my-2"
-              />
-            )
-          }
-
-
-
-
-
-          }}
-        >
-          {resolvedContent}
-        </Markdown>
-      </div>
-
-      {!isUser && (
-        <div className='flex items-center gap-1 mt-2.5'>
-          <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
-            {copiedMsg ? <Check size={15} className="text-ok" /> : <Copy size={15} />}
-          </button>
-          <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
-            <RotateCcw size={15} />
-          </button>
-          <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === "up" ? null : "up")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "up" ? "text-brand-ink bg-brand-soft" : "text-ink-muted hover:text-ink hover:bg-hover"}`}>
-            <ThumbsUp size={15} fill={feedback === "up" ? "currentColor" : "none"} />
-          </button>
-          <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === "down" ? null : "down")} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === "down" ? "text-bad bg-bad/10" : "text-ink-muted hover:text-ink hover:bg-hover"}`}>
-            <ThumbsDown size={15} fill={feedback === "down" ? "currentColor" : "none"} />
-          </button>
-        </div>
-      )}
+        {!isUser && (
+          <div className='flex items-center gap-0.5 mt-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'>
+            <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
+              {copiedMsg ? <Check size={16} className='text-ok' /> : <Copy size={16} />}
+            </button>
+            <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
+              <RotateCcw size={16} />
+            </button>
+            <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === 'up' ? null : 'up')} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === 'up' ? 'text-brand-ink bg-brand-soft' : 'text-ink-muted hover:text-ink hover:bg-hover'}`}>
+              <ThumbsUp size={16} fill={feedback === 'up' ? 'currentColor' : 'none'} />
+            </button>
+            <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === 'down' ? null : 'down')} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === 'down' ? 'text-bad bg-bad/10' : 'text-ink-muted hover:text-ink hover:bg-hover'}`}>
+              <ThumbsDown size={16} fill={feedback === 'down' ? 'currentColor' : 'none'} />
+            </button>
+          </div>
+        )}
       </div>
       {lightBox &&
         <div onClick={() => setLightBox(null)} className='fixed inset-0 z-50 bg-[var(--overlay-strong)] backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out'>
-          <button
-            type='button' aria-label='Close image preview'
-            className='absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2 border-none cursor-pointer'
-            onClick={() => setLightBox(null)}
-          >
-            <X />
-          </button>
+          <div className='absolute top-0 inset-x-0 z-10 flex items-center justify-end gap-2 p-4'>
+            <a
+              href={safeHttpUrl(lightBox)}
+              target='_blank'
+              rel='noopener noreferrer'
+              aria-label='Open image in new tab'
+              title='Download / open image'
+              onClick={(e) => e.stopPropagation()}
+              className='flex items-center justify-center w-9 h-9 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors'
+            >
+              <Download size={17} />
+            </a>
+            <button
+              type='button'
+              aria-label='Close image preview'
+              className='flex items-center justify-center w-9 h-9 rounded-full text-white bg-white/10 hover:bg-white/20 border-none cursor-pointer transition-colors'
+              onClick={() => setLightBox(null)}
+            >
+              <X size={18} />
+            </button>
+          </div>
           <img
             src={safeHttpUrl(lightBox)}
-            alt="Image preview"
-            referrerPolicy="no-referrer"
-            className="max-w-[90vw] max-h-[85vh] rounded-2xl border border-white/10 shadow-2xl object-contain"
-
+            alt='Image preview'
+            referrerPolicy='no-referrer'
+            className='max-w-[92vw] max-h-[82vh] rounded-2xl object-contain mt-10'
           />
-
         </div>}
     </motion.div>
   )

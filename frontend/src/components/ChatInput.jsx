@@ -463,7 +463,7 @@ function ChatInput() {
         dispatch(addMessage({ role: "assistant", content: "Something went wrong while sending your message. Please try again." }))
       } else {
         dispatch(setArtifacts(data.artifacts || []))
-        dispatch(addMessage({ role: "assistant", content: data?.answer || "No response received.", images: data?.images }))
+        dispatch(addMessage({ role: "assistant", content: data?.answer || "No response received.", images: data?.images, artifacts: Array.isArray(data?.artifacts) ? data.artifacts : [] }))
       }
     } catch (error) {
       const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError" || error?.message === "canceled"
