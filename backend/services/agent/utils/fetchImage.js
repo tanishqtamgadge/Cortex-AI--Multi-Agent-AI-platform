@@ -3,11 +3,12 @@ import net from "node:net"
 import axios from "axios"
 
 // Image sourcing for documents/decks, in priority order:
-//  1. Unsplash          (if UNSPLASH_ACCESS_KEY is set in env)
-//  2. Pexels            (if PEXELS_API_KEY is set in env)
-//  3. Openverse         (no key, CC-licensed real photos)
-//  4. Wikimedia Commons (no key, real photos)
-//  5. Pollinations      (AI-generated illustration, last resort)
+//  1. Tavily image search (if the user saved a Tavily key)
+//  2. Unsplash          (if UNSPLASH_ACCESS_KEY is set in env)
+//  3. Pexels            (if PEXELS_API_KEY is set in env)
+//  4. Openverse         (no key, CC-licensed real photos)
+//  5. Wikimedia Commons (no key, real photos)
+//  6. Gemini / Pollinations (AI-generated illustration, last resort)
 // Returns an image Buffer, or null on any failure — documents must
 // never fail just because an image could not be fetched.
 const USER_AGENT = "CortexAI/1.0 (+https://github.com/cortexai)"
@@ -198,6 +199,58 @@ const fromWikimedia = async (query) => {
     return url ? fetchBytes(url) : null
 }
 
+
+const isJpegOrPng = (buf) => {
+    const jpeg = buf?.[0] === 0xff && buf?.[1] === 0xd8
+    const png = buf?.[0] === 0x89 && buf?.[1] === 0x50 && buf?.[2] === 0x4e && buf?.[3] === 0x47
+    return jpeg || png
+}
+
+const fromTavily = async (query, apiKey) => {
+    if (!apiKey) return null
+    const res = await fetch("https://api.tavily.com/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+            api_key: apiKey,
+            query,
+            search_depth: "basic",
+            include_images: true,
+            include_image_descriptions: true,
+            max_results: 5
+        })
+    })
+    if (!res.ok) {
+        console.error(`Tavily image search failed (${res.status})`)
+        return null
+    }
+    const data = await res.json().catch(() => ({}))
+    const terms = String(query || "").toLowerCase().split(/\W+/).filter((word) => word.length > 2)
+    const candidates = (Array.isArray(data?.images) ? data.images : [])
+        .map((image) => (typeof image === "string"
+            ? { url: image, description: "" }
+            : { url: image?.url, description: String(image?.description || "") }))
+        .filter((image) => typeof image.url === "string" && /^https?:\/\//i.test(image.url))
+        .map((image, index) => {
+            const description = image.description.toLowerCase()
+            const score = terms.reduce((total, term) => total + (description.includes(term) ? 1 : 0), 0)
+            return { ...image, score, index }
+        })
+        .sort((a, b) => b.score - a.score || a.index - b.index)
+        .slice(0, 8)
+
+    for (const candidate of candidates) {
+        try {
+            const buf = await fetchBytes(candidate.url)
+            if (buf && isJpegOrPng(buf)) return buf
+        } catch {
+            // Try the next image candidate.
+        }
+    }
+    return null
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const fromPollinations = async (prompt) => {
@@ -278,7 +331,17 @@ export const generateAiImage = async (prompt, userKeys = {}) => {
 
 export const fetchGeneratedImage = async (prompt, userKeys = {}) => {
     if (!prompt) return null
-    const query = toQuery(prompt)
+    const query = toQuery(prompt, 8)
+
+    if (userKeys.tavily) {
+        try {
+            const buf = await fromTavily(query, userKeys.tavily)
+            if (buf) return buf
+        } catch (error) {
+            console.error("Tavily image source failed:", error?.message || error)
+        }
+    }
+
     const sources = [fromUnsplash, fromPexels, fromOpenverse, fromWikimedia]
     for (const source of sources) {
         try {
