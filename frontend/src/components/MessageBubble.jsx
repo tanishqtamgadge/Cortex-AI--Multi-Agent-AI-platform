@@ -176,6 +176,21 @@ function MessageBubble({ role, content, images, artifacts }) {
               a: ({ href, children }) => {
                 const safeHref = safeLinkUrl(href)
                 if (!safeHref) return <span>{children}</span>
+                const label = Array.isArray(children) ? children.join('') : String(children ?? '')
+                const isCitation = /^\d{1,2}$/.test(label.trim()) && /^https?:\/\//i.test(safeHref)
+                if (isCitation) {
+                  return (
+                    <a href={safeHref}
+                      target='_blank'
+                      rel='noopener noreferrer nofollow'
+                      title={safeHref}
+                      aria-label={`Source ${label.trim()}`}
+                      className='inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 mx-0.5 relative -top-px align-baseline rounded-full bg-brand-soft text-brand-ink text-[11px] font-medium leading-none no-underline hover:bg-brand/15 transition-colors'
+                    >
+                      {label.trim()}
+                    </a>
+                  )
+                }
                 return (
                   <a href={safeHref}
                     target='_blank'

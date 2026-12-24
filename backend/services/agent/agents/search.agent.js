@@ -12,10 +12,16 @@ export const searchAgent = async (state) => {
             query: state.prompt
         })
         await deductCredits(state.userId, "search", "tavily")
+        const images = Array.isArray(results?.images)
+            ? results.images
+                .map((image) => (typeof image === "string" ? image : image?.url))
+                .filter((url) => typeof url === "string" && /^https?:\/\//i.test(url))
+                .slice(0, 4)
+            : []
         return {
             ...state,
             searchResults: results,
-            images: results.images
+            images
         }
     } catch (error) {
         console.error("search agent error:", error?.message || error)

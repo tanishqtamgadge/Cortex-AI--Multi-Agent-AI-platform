@@ -130,21 +130,28 @@ ${state.prompt}`
         // Charge only once the deck is actually delivered (uploaded).
         await deductCredits(state.userId, "ppt", "groq")
 
-        const slidesList = (data.slides || []).map((s, i) => `${i + 1}. **${s.title}**${s.points?.[0] ? ` — ${s.points[0]}` : ""}`).join("\n")
+        const slides = Array.isArray(data.slides) ? data.slides : []
+        const totalSlides = slides.length + 3
+        const slidesList = slides
+            .map((slide, index) => {
+                const firstPoint = String(slide.points?.[0] || "").replace(/\s+/g, " ").trim()
+                const detail = firstPoint
+                    ? ` - ${firstPoint.length > 120 ? `${firstPoint.slice(0, 117).trim()}...` : firstPoint}`
+                    : ""
+                return `${index + 1}. **${slide.title || `Slide ${index + 1}`}**${detail}`
+            })
+            .join("\n")
+
+        const summaryParts = [
+            `I've created your ${totalSlides}-slide presentation, **${data.title || "your presentation"}**.`
+        ]
+        if (data.subtitle) summaryParts.push(`_${data.subtitle}_`)
+        if (slidesList) summaryParts.push(`### Slide overview\n\n${slidesList}`)
+        summaryParts.push("Use the presentation card below to inspect the details or download the deck.")
 
         return {
             ...state,
-            aiResponse: `# Presentation Generated
-
-## ${data.title}
-${data.subtitle ? `\n_${data.subtitle}_\n` : ""}
-### Slides
-
-${slidesList}
-
-📥 **[Download PPT](cortex-file://${filename})**
-
-`,
+            aiResponse: summaryParts.join("\n\n"),
             artifacts: [
                 {
                     id: Date.now(),

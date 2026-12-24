@@ -58,16 +58,16 @@ await uploadToS3(filename,buffer,mime)
 // Charge only once the image is actually delivered (uploaded).
 await deductCredits(state.userId,"vision", "google")
 
-return {
-    ...state,
-    aiResponse:`# Image Generated
+const altText = String(state.prompt || "Generated image")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[\[\]\\]/g, "")
+    .trim()
+    .slice(0, 180) || "Generated image"
 
-## ${state.prompt}
-
-![Generated Image](cortex-file://${filename})
-
-📥 **[Download Image](cortex-file://${filename})**`
-}
+    return {
+        ...state,
+        aiResponse: `![${altText}](cortex-file://${filename})`
+    }
     } catch (error) {
        console.error("vision agent error:", error?.message || error)
        return toAgentError(state, error, "failed to generate image")

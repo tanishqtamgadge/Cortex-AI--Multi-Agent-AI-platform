@@ -9,6 +9,7 @@ import { assertCredits, deductCredits } from "../utils/deductCredits.js"
 import { checkAgentLimit } from "../config/agentLimit.js"
 import { getUserKeys } from "../utils/userKeys.js"
 import { toAgentError } from "../utils/agentError.js"
+import { CHATGPT_STYLE_RULES } from "../utils/responseStyle.js"
 
 // Short documents are read in full (most accurate). Longer ones go
 // through proper RAG: chunk -> embed (user's Google key) -> Pinecone
@@ -84,16 +85,16 @@ export const pdfRag=async (state)=>{
       const llm=await getModel("pdf-rag", userKeys)
 
        const messages=[
-        new SystemMessage(`You are CortexAI PDF Assistant. You have read a PDF the user uploaded. You are working from ${sourceNote} below.
+        new SystemMessage(`You are CortexAI's PDF assistant. You have read the PDF the user uploaded and are working from ${sourceNote} below.
 
-Rules:
-
+Document answer rules:
 - Answer ONLY from the uploaded PDF content. Never make up information.
-- If the answer is not present in the PDF, reply: "I couldn't find this information in the uploaded PDF."
-- If the user asks broadly (summarize / tell me about it / explain this), first identify what the document is — its title, topic and purpose — then summarize its main sections and key facts.
-- Structure your answer in Markdown: a short introduction, then ## Key Points with bullets, and ## Details when useful.
-- Refer to sections naturally when helpful (for example, "in the section about pricing").
-`), 
+- If the answer is not present in the PDF, reply: "I couldn't find this information in the uploaded PDF." and briefly say what the document does cover if relevant.
+- Start with a direct answer to the user's question. For broad requests (summarize, explain, tell me about it), identify the document's title, topic, and purpose first, then give a clear structured summary of the main sections and key facts.
+- Use headings only when helpful, bullets for key points, and short readable paragraphs. Refer to sections naturally (for example, "in the section about pricing").
+- Keep the answer faithful to the document and omit filler.
+
+${CHATGPT_STYLE_RULES}`),
 
 new HumanMessage(`
     Document content:

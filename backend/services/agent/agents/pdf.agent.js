@@ -209,24 +209,22 @@ ${state.prompt}
         // Charge only once the file is actually delivered (uploaded).
         await deductCredits(state.userId, "pdf", "groq")
 
-        const sectionsList = (data.sections || []).map((s, i) => `${i + 1}. **${s.heading}**`).join("\n")
+        const sectionsList = (data.sections || [])
+            .map((section, index) => `${index + 1}. **${section.heading || `Section ${index + 1}`}**`)
+            .join("\n")
         const pageCount = validation?.pages
+
+        const summaryParts = [
+            `I've created your ${pageCount ? `${pageCount}-page ` : ""}PDF, **${data.title || "your document"}**.`
+        ]
+        if (data.subtitle) summaryParts.push(`_${data.subtitle}_`)
+        if (data.executiveSummary) summaryParts.push(String(data.executiveSummary).trim())
+        if (sectionsList) summaryParts.push(`### Inside the document\n\n${sectionsList}`)
+        summaryParts.push("Use the document card below to preview or download the PDF.")
 
         return {
             ...state,
-            aiResponse: `# PDF Generated
-
-## ${data.title}
-${data.subtitle ? `\n_${data.subtitle}_\n` : ""}
-I've created your **${pageCount ? `${pageCount}-page ` : ""}document** — here's what's inside:
-
-${sectionsList}
-
-Open the **preview panel** to read it right here, or download it directly:
-
-📥 **[Download PDF](cortex-file://${filename})**
-
-`,
+            aiResponse: summaryParts.join("\n\n"),
             artifacts: [
                 {
                     id: Date.now(),
