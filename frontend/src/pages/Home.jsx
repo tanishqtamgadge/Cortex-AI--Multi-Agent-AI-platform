@@ -1,5 +1,5 @@
 import { signInWithPopup } from 'firebase/auth'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { auth, googleProvider } from '../../utils/firebase'
 import api from '../../utils/axios'
 import { FcGoogle } from "react-icons/fc";
@@ -36,6 +36,13 @@ function Home() {
     const dispatch = useDispatch()
     const [loginError, setLoginError] = useState("")
     const [signingIn, setSigningIn] = useState(false)
+    const showLanding = import.meta.env.PROD && !new URLSearchParams(window.location.search).has('classic')
+
+    useEffect(() => {
+        if (showLanding && authChecked && !userData) {
+            window.location.replace('/welcome/')
+        }
+    }, [showLanding, authChecked, userData])
 
     const handleLogin = async (token) => {
         try {
@@ -69,6 +76,17 @@ function Home() {
                     <BrandLogo size={54} />
                 </div>
                 <p className='text-sm text-ink-soft tracking-wide'>CortexAI</p>
+            </div>
+        )
+    }
+
+    if (showLanding && !userData) {
+        return (
+            <div className='h-screen flex flex-col items-center justify-center gap-4 bg-canvas text-ink'>
+                <div className='animate-pulse'>
+                    <BrandLogo size={54} />
+                </div>
+                <p className='text-sm text-ink-soft tracking-wide'>Opening CortexAI</p>
             </div>
         )
     }

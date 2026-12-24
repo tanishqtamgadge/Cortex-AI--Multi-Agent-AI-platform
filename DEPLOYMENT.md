@@ -13,14 +13,21 @@ single Vercel serverless application.
 
 1. Import the GitHub repository into Vercel.
 2. Leave the project root at the repository root.
-3. Vercel will use `vercel.json` to build `frontend` and publish `frontend/dist`.
-   The frontend requires Node.js `24.12.0` or newer.
-4. Add these Vercel environment variables:
+3. Vercel uses `vercel.json` to build both apps: the existing workspace in
+   `frontend/` and the animated landing page in `landing/`, then copies the
+   landing build to `/welcome/` inside `frontend/dist`. Logged-out visitors to
+   `/` are redirected to `/welcome/`; signed-in users continue to the workspace.
+   Append `?classic=1` to `/` to reach the previous sign-in screen. The build
+   requires Node.js `24.12.0` or newer.
+4. Add these Vercel environment variables (used by both the workspace and the
+   landing page):
 
    - `VITE_SERVER_URL`: the public HTTPS URL of the gateway.
    - `VITE_FIREBASE_API_KEY`: the Firebase web API key.
 
-5. Add the deployed Vercel URL to Firebase Authorized Domains.
+5. Add the deployed Vercel URL to Firebase Authorized Domains. The landing page
+   uses the same Firebase project and Google popup flow on the same origin, so
+   no extra OAuth origin is needed.
 
 6. After the backend is live, set `VITE_SERVER_URL` to the HTTPS gateway URL
    and redeploy the frontend.

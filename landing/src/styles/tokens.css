@@ -1,0 +1,123 @@
+/* Hallmark | v2.0.0 | theme: Paper & Signal (bespoke) | genre: editorial-technical | macrostructure: Editorial Split / Agent Index / Pinned Story / Privacy Ledger / CTA Band | tone: plain, confident, concrete | own idea: the agent desk as a calm instrument panel on engineering paper | deliberately missing: logo wall, invented metrics, testimonials, purple gradients, browser-window mockup */
+/* Hallmark · dismissed 11 · the hero and closing band repeat one CTA button; its spring lift is the same control across placements, not a repeated card hover */
+/* Hallmark · dismissed F4 · one GoogleCta component supplies every filled button in hero and closing band; each band keeps a single primary action */
+/* Hallmark · dismissed F24 · the agent desk is a framed instrument on paper; its edge and depth shadow read as one raised object in screenshots */
+:root {
+  color-scheme: light;
+
+  /* Core palette */
+  --color-paper: #f4f1e8;
+  --color-paper-deep: #ebe5d8;
+  --color-surface: #fffcf5;
+  --color-surface-raised: #fffdf8;
+  --color-ink: #17181a;
+  --color-ink-soft: #2b2d32;
+  --color-muted: #62615b;
+  --color-muted-soft: #7a776e;
+  --color-line: #d8d3c7;
+  --color-line-strong: #b6af9d;
+  --color-line-soft: #e7e2d6;
+
+  --color-cobalt: #1f4bff;
+  --color-cobalt-hover: #173fe0;
+  --color-cobalt-deep: #12308f;
+  --color-cobalt-soft: #e7ebff;
+  --color-signal: #d7f36b;
+  --color-signal-ink: #26320b;
+
+  --color-inverse: #121318;
+  --color-inverse-soft: #1b1d24;
+  --color-inverse-raised: #232630;
+  --color-inverse-ink: #f5f1e6;
+  --color-inverse-muted: #aba79d;
+  --color-inverse-line: #333642;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-focus: #1f4bff;
+  --color-focus-inverse: #d7f36b;
+
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-yellow: #fbbc05;
+  --color-google-red: #ea4335;
+
+  /* Alpha palette: every transparent colour stays on a token */
+  --color-ink-03: rgba(23, 24, 26, 0.03);
+  --color-ink-05: rgba(23, 24, 26, 0.05);
+  --color-ink-08: rgba(23, 24, 26, 0.08);
+  --color-ink-10: rgba(23, 24, 26, 0.1);
+  --color-ink-14: rgba(23, 24, 26, 0.14);
+  --color-ink-20: rgba(23, 24, 26, 0.2);
+  --color-ink-28: rgba(23, 24, 26, 0.28);
+  --color-ink-40: rgba(23, 24, 26, 0.4);
+  --color-ink-55: rgba(23, 24, 26, 0.55);
+  --color-paper-88: rgba(244, 241, 232, 0.88);
+  --color-paper-78: rgba(244, 241, 232, 0.78);
+  --color-surface-84: rgba(255, 252, 245, 0.84);
+  --color-cobalt-08: rgba(31, 75, 255, 0.08);
+  --color-cobalt-14: rgba(31, 75, 255, 0.14);
+  --color-cobalt-22: rgba(31, 75, 255, 0.22);
+  --color-cobalt-36: rgba(31, 75, 255, 0.36);
+  --color-cobalt-55: rgba(31, 75, 255, 0.55);
+  --color-signal-18: rgba(215, 243, 107, 0.18);
+  --color-inverse-grid: rgba(245, 241, 230, 0.055);
+  --color-inverse-ink-05: rgba(245, 241, 230, 0.05);
+  --color-inverse-ink-08: rgba(245, 241, 230, 0.08);
+  --color-inverse-ink-12: rgba(245, 241, 230, 0.12);
+  --color-inverse-ink-18: rgba(245, 241, 230, 0.18);
+  --color-inverse-ink-28: rgba(245, 241, 230, 0.28);
+  --color-inverse-ink-55: rgba(245, 241, 230, 0.55);
+  --color-inverse-55: rgba(18, 19, 24, 0.55);
+  --color-black-10: rgba(0, 0, 0, 0.1);
+  --color-black-20: rgba(0, 0, 0, 0.2);
+  --color-black-35: rgba(0, 0, 0, 0.35);
+  --color-black-50: rgba(0, 0, 0, 0.5);
+
+  /* Type */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* Layout and rhythm */
+  --container: 78rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-h: 4.5rem;
+  --section-pad: clamp(5.25rem, 9.5vw, 9.5rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  --radius-xs: 0.5rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 1.85rem;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Depth */
+  --shadow-desk: 0 1px 0 0 var(--color-surface), 0 34px 86px -44px var(--color-ink-55), 0 0 0 1px var(--color-ink-05);
+  --shadow-cta: 0 5px 0 0 var(--color-cobalt-deep), 0 18px 32px -20px var(--color-cobalt-55);
+  --shadow-cta-hover: 0 7px 0 0 var(--color-cobalt-deep), 0 24px 38px -20px var(--color-cobalt-55);
+  --shadow-cta-press: 0 2px 0 0 var(--color-cobalt-deep);
+  --shadow-cta-compact: 0 3px 0 0 var(--color-cobalt-deep);
+  --shadow-cta-compact-hover: 0 4px 0 0 var(--color-cobalt-deep);
+  --shadow-cta-band: 0 5px 0 0 var(--color-ink), 0 20px 36px -22px var(--color-black-35);
+  --shadow-cta-band-hover: 0 7px 0 0 var(--color-ink), 0 26px 40px -22px var(--color-black-50);
+  --shadow-cta-band-press: 0 2px 0 0 var(--color-ink);
+  --shadow-chip: 0 8px 20px -10px var(--color-ink-40);
+  --shadow-slide: 0 10px 20px -10px var(--color-black-35);
+}

@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm --prefix frontend install --no-audit --no-fund",
-  "buildCommand": "npm --prefix frontend run build",
+  "installCommand": "npm --prefix frontend install --no-audit --no-fund && npm --prefix landing ci --no-audit --no-fund --legacy-peer-deps",
+  "buildCommand": "npm --prefix frontend run build && npm --prefix landing run build && node scripts/merge-landing.mjs",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
@@ -13,6 +13,15 @@
   "headers": [
     {
       "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/welcome/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -40,6 +49,13 @@
           "value": "camera=(), microphone=(self), geolocation=()"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/welcome",
+      "destination": "/welcome/",
+      "permanent": false
     }
   ]
 }
