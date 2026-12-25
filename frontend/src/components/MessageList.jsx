@@ -3,13 +3,13 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useSelector } from 'react-redux'
 import MessageBubble from './MessageBubble'
 import LoadingAnimation from './LoadingAnimation'
-import { Code2, FileText, Globe, ImageIcon, MessageSquare, Presentation, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Code2, FileText, Globe, ImageIcon, MessageSquare, Presentation, Sparkles } from 'lucide-react'
 import { agentToneClass } from '../utils/agents'
 
 const SUGGESTIONS = [
-    { label: "Build a Netflix clone", prompt: "Build a Netflix clone landing page with a hero section and movie grid", agent: "Coding", icon: Code2 },
-    { label: "Summarize this PDF", prompt: "Summarize this PDF document for me", agent: "PDF", icon: FileText },
-    { label: "Explain Redis", prompt: "Explain Redis in simple terms with a real-world example", agent: "Chat", icon: MessageSquare },
+    { label: "Build a Netflix clone", desc: "Landing page with a hero section and movie grid", prompt: "Build a Netflix clone landing page with a hero section and movie grid", agent: "Coding", icon: Code2 },
+    { label: "Summarize this PDF", desc: "Key points from your document, in minutes", prompt: "Summarize this PDF document for me", agent: "PDF", icon: FileText },
+    { label: "Explain Redis", desc: "Simple terms with a real-world example", prompt: "Explain Redis in simple terms with a real-world example", agent: "Chat", icon: MessageSquare },
 ]
 
 const CAPABILITIES = [
@@ -76,6 +76,7 @@ function MessageList() {
             {messages.length == 0 || !selectedConversation ? (
                 <div className='relative min-h-full flex flex-col items-center justify-center gap-5 text-center px-2 py-6 overflow-hidden'>
                     <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden'>
+                        <div className='cortex-grid-bg absolute inset-0 opacity-60' />
                         <div
                             className={`absolute rounded-full bg-[var(--glow)] blur-3xl ${drift}`}
                             style={{ width: 520, height: 520, maxWidth: '120vw', left: 'calc(50% - 260px)', top: 'calc(36% - 260px)' }}
@@ -99,13 +100,21 @@ function MessageList() {
                         <motion.div variants={pop} className='relative'>
                             <div
                                 aria-hidden='true'
-                                className={`absolute -inset-2 rounded-[26px] border border-dashed border-brand/25 ${reduceMotion ? '' : 'cortex-spin-slow'}`}
+                                className='absolute -inset-2 rounded-[26px] border border-dashed border-brand/20'
                             />
+                            <div
+                                aria-hidden='true'
+                                className={`absolute -inset-5 rounded-full border border-line/60 ${reduceMotion ? '' : 'cortex-spin-slow'}`}
+                                style={reduceMotion ? undefined : { animationDuration: '18s' }}
+                            >
+                                <span className='absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-ink shadow-[var(--shadow-brand)]' />
+                                <span className='absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 translate-y-1/2 rounded-full bg-ink-muted' />
+                            </div>
                             <div
                                 aria-hidden='true'
                                 className={`absolute -inset-5 rounded-full bg-[var(--glow)] blur-xl ${reduceMotion ? '' : 'cortex-breathe'}`}
                             />
-                            <div className={`relative flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-soft border border-brand/15 text-brand-ink shadow-[var(--shadow-card)] shrink-0 ${idle}`}>
+                            <div className={`relative flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-b from-input to-brand-soft border border-brand/20 text-brand-ink shadow-[var(--shadow-pop)] shrink-0 ${idle}`}>
                                 <Sparkles size={24} />
                             </div>
                         </motion.div>
@@ -133,23 +142,36 @@ function MessageList() {
                             </motion.p>
                         </motion.div>
 
-                        <motion.div variants={stagger} className='mt-1 flex flex-wrap justify-center gap-2.5'>
-                            {SUGGESTIONS.map((s, i) => {
+                        <motion.div variants={rise} aria-hidden='true' className='flex items-center gap-2.5 pt-1'>
+                            <span className='h-px w-10 bg-line' />
+                            <span className='h-1.5 w-1.5 rounded-full bg-brand-ink shadow-[var(--shadow-brand)]' />
+                            <span className='h-px w-10 bg-line' />
+                        </motion.div>
+
+                        <motion.div variants={stagger} className='mt-1 grid w-full max-w-[680px] grid-cols-1 gap-2.5 sm:grid-cols-3'>
+                            {SUGGESTIONS.map((s) => {
                                 const Icon = s.icon
                                 return (
-                                    <motion.span key={s.label} variants={rise} className='inline-block'>
+                                    <motion.div key={s.label} variants={rise}>
                                         <button
                                             type='button'
                                             onClick={() => insertPrompt(s.prompt, s.agent)}
-                                            style={{ animationDelay: `${i * 0.7}s` }}
-                                            className={`inline-flex items-center gap-2.5 rounded-2xl border border-line bg-surface pl-1.5 pr-4 py-1.5 text-[12.5px] font-medium text-ink shadow-[var(--shadow-card)] hover:border-brand/35 hover:shadow-[var(--shadow-brand)] hover:bg-hover active:scale-[0.98] transition-colors duration-150 cursor-pointer ${idle}`}
+                                            className={`agent-tone ${agentToneClass(s.agent)} group relative flex w-full cursor-pointer flex-col gap-3 rounded-2xl border border-line bg-surface/80 p-4 text-left shadow-[var(--shadow-card)] backdrop-blur transition-[border-color,box-shadow,transform,background-color] duration-200 hover:-translate-y-0.5 hover:border-brand/35 hover:shadow-[var(--shadow-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-0`}
                                         >
-                                            <span className='flex items-center justify-center w-7 h-7 rounded-xl bg-brand-soft text-brand-ink shrink-0'>
-                                                <Icon size={14} />
+                                            <span className='agent-icon flex h-9 w-9 items-center justify-center rounded-xl'>
+                                                <Icon size={16} />
                                             </span>
-                                            {s.label}
+                                            <ArrowUpRight
+                                                size={14}
+                                                aria-hidden='true'
+                                                className='absolute right-3.5 top-3.5 text-ink-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100'
+                                            />
+                                            <span>
+                                                <span className='block text-[13.5px] font-semibold leading-snug text-ink'>{s.label}</span>
+                                                <span className='mt-1 block text-[11.5px] leading-relaxed text-ink-muted'>{s.desc}</span>
+                                            </span>
                                         </button>
-                                    </motion.span>
+                                    </motion.div>
                                 )
                             })}
                         </motion.div>
@@ -164,7 +186,7 @@ function MessageList() {
                                             title={c.desc}
                                             onClick={() => insertPrompt(c.prompt, c.agent)}
                                             style={{ animationDelay: `${i * 0.45}s`, animationDuration: '5.5s' }}
-                                            className={`agent-tone ${agentToneClass(c.agent)} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface text-[11.5px] font-medium text-ink-soft hover:bg-hover hover:border-[color:var(--agent)] hover:text-ink active:scale-[0.98] transition-colors duration-150 cursor-pointer ${idle}`}
+                                            className={`agent-tone ${agentToneClass(c.agent)} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface/70 text-[11.5px] font-medium text-ink-soft shadow-[var(--shadow-card)] backdrop-blur hover:bg-hover hover:border-[color:var(--agent)] hover:text-ink active:scale-[0.98] transition-colors duration-150 cursor-pointer ${idle}`}
                                         >
                                             <Icon size={13} className='text-[color:var(--agent)]' />
                                             {c.label}

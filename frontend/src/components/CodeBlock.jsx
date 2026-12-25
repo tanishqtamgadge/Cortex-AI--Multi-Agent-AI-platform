@@ -18,15 +18,15 @@ function CodeBlock({ language, code }) {
   }
 
   return (
-    <div className='my-4 overflow-hidden rounded-xl border border-[var(--code-line)] bg-[var(--code-bg)]'>
-      <div className='flex items-center justify-between px-4 py-2 bg-[var(--code-head)]'>
-        <span className='text-[12px] leading-none text-[color:var(--code-muted)]'>{language || 'code'}</span>
+    <div className='my-4 overflow-hidden rounded-2xl border border-[var(--code-line)] bg-[var(--code-bg)] shadow-[var(--shadow-card)]'>
+      <div className='flex items-center justify-between px-4 py-2.5 bg-[var(--code-head)] border-b border-[var(--code-line)]'>
+        <span className='font-mono text-[11px] lowercase leading-none tracking-wide text-[color:var(--code-muted)]'>{language || 'code'}</span>
         <button
           type='button'
           aria-label='Copy code'
           title='Copy code'
           onClick={handleCopy}
-          className='flex items-center gap-1.5 text-[12px] leading-none text-[color:var(--code-muted)] hover:text-[color:var(--code-text)] transition-colors duration-150 bg-transparent border-none cursor-pointer'
+          className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] leading-none transition-colors duration-150 border-none cursor-pointer ${copied ? 'text-[color:var(--success)]' : 'text-[color:var(--code-muted)] hover:bg-white/5 hover:text-[color:var(--code-text)]'}`}
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           {copied ? 'Copied' : 'Copy'}

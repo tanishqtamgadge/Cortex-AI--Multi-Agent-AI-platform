@@ -118,7 +118,7 @@ function SideBar() {
 
     if (collapsed) {
         return (
-            <aside className='hidden lg:flex flex-col items-center w-[60px] h-screen bg-sidebar border-r border-line py-3.5 gap-1.5 shrink-0'>
+            <aside className='hidden lg:flex flex-col items-center w-[60px] h-screen bg-sidebar border-r border-line py-3.5 gap-1.5 shrink-0 [background-image:radial-gradient(80%_35%_at_50%_0%,var(--glow),transparent_70%)]'>
                 <button
                     type='button'
                     aria-label='Expand sidebar'
@@ -133,7 +133,7 @@ function SideBar() {
                     type='button'
                     aria-label='New chat'
                     title='New chat'
-                    className='flex items-center justify-center w-9 h-9 rounded-xl text-white bg-brand-solid hover:bg-brand-solid/90 shadow-[var(--shadow-brand)] transition-colors duration-150 border-none cursor-pointer mt-1'
+                    className='flex items-center justify-center w-9 h-9 rounded-xl text-white bg-gradient-to-b from-brand-2 to-brand-solid shadow-[var(--shadow-brand)] transition-[filter,transform] duration-150 hover:brightness-[1.06] active:translate-y-px border-none cursor-pointer mt-1'
                     onClick={startNewChat}
                 >
                     <Plus size={17} />
@@ -153,7 +153,7 @@ function SideBar() {
                                 onClick={() => dispatch(setSelectedConversation(conv))}
                                 className={`flex items-center justify-center w-9 h-9 rounded-xl border transition-colors duration-150 cursor-pointer shrink-0 ${
                                     isActive
-                                        ? "bg-brand-soft border-brand/20 text-brand-ink"
+                                        ? "bg-brand-soft border-brand/20 text-brand-ink shadow-[var(--shadow-card)]"
                                         : "bg-transparent border-transparent text-ink-muted hover:bg-hover hover:text-ink"
                                 }`}
                             >
@@ -200,14 +200,14 @@ function SideBar() {
                 />
             )}
 
-            <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-[272px] h-screen shrink-0 bg-sidebar border-r border-line transition-transform duration-200 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+            <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-[272px] h-screen shrink-0 bg-sidebar border-r border-line transition-transform duration-200 [background-image:radial-gradient(80%_35%_at_50%_0%,var(--glow),transparent_70%)] ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
                 <div className='flex flex-col h-full'>
                     <div className='flex items-center gap-2.5 px-4 pt-4 pb-3'>
                         <BrandLogo size={32} />
-                        <span className='text-[17px] font-bold text-ink tracking-tight flex-1 truncate'>
+                        <span className='font-serif text-[19px] font-medium text-ink tracking-tight flex-1 truncate'>
                             CortexAI
                         </span>
-                        <span className='text-[10px] font-semibold text-brand-ink bg-brand-soft px-2 py-0.5 rounded-full tracking-wide shrink-0'>
+                        <span className='rounded-full border border-brand/20 bg-brand-soft/70 px-2 py-0.5 font-mono text-[10px] text-brand-ink shrink-0'>
                             {planLabel}
                         </span>
                         <button
@@ -233,7 +233,7 @@ function SideBar() {
                         <button
                             type='button'
                             onClick={startNewChat}
-                            className='w-full flex items-center justify-center gap-2 text-[13px] font-semibold text-white bg-brand-solid rounded-xl h-10 border-none cursor-pointer hover:bg-brand-solid/90 active:scale-[0.99] shadow-[var(--shadow-brand)] transition-all duration-150'
+                            className='w-full flex items-center justify-center gap-2 text-[13px] font-semibold text-white bg-gradient-to-b from-brand-2 to-brand-solid rounded-xl h-10 border-none cursor-pointer shadow-[var(--shadow-brand)] transition-[filter,transform] duration-150 hover:brightness-[1.06] active:translate-y-px'
                         >
                             <Plus size={15} />
                             New Chat
@@ -247,19 +247,30 @@ function SideBar() {
                                 type='text'
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder='Search chats...'
+                                placeholder='Search chats'
                                 aria-label='Search chats'
-                                className='w-full h-9 rounded-xl bg-input border border-line pl-8 pr-3 text-[12.5px] text-ink placeholder:text-ink-muted outline-none focus:border-brand/45 transition-colors duration-150'
+                                className='w-full h-10 rounded-xl bg-surface/70 border border-line pl-9 pr-8 text-[12.5px] text-ink placeholder:text-ink-muted shadow-[var(--shadow-card)] outline-none backdrop-blur transition-[border-color,box-shadow] duration-150 focus:border-brand/50 focus:ring-[3px] focus:ring-brand/15'
                             />
+                            {query && (
+                                <button
+                                    type='button'
+                                    aria-label='Clear search'
+                                    title='Clear search'
+                                    onClick={() => setQuery("")}
+                                    className='absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-ink-muted transition-colors hover:bg-hover hover:text-ink'
+                                >
+                                    <X size={13} />
+                                </button>
+                            )}
                         </div>
                     </div>
 
-                    <div className='flex items-center justify-between px-4 pt-4 pb-1.5'>
-                        <span className='text-[11.5px] font-semibold text-ink-soft'>
-                            {conversations.length === 0 ? "No Recents" : "Recent"}
+                    <div className='flex items-center justify-between px-4 pt-5 pb-1.5'>
+                        <span className='font-mono text-[10.5px] text-ink-muted'>
+                            Recent
                         </span>
                         {conversations.length > 0 && (
-                            <span className='text-[10px] font-medium text-ink-muted'>
+                            <span className='font-mono text-[10.5px] text-ink-muted'>
                                 {visibleConversations.length}
                             </span>
                         )}
@@ -282,20 +293,23 @@ function SideBar() {
                                 <div
                                     key={conv?._id || i}
                                     onClick={() => dispatch(setSelectedConversation(conv))}
-                                    className={`group flex items-center gap-2.5 cursor-pointer px-2.5 py-2 rounded-xl border transition-colors duration-150 ${
+                                    className={`group relative flex items-center gap-2.5 cursor-pointer px-2.5 py-2 rounded-xl border transition-colors duration-150 ${
                                         isActive
-                                            ? "bg-brand-soft border-brand/15"
+                                            ? "bg-brand-soft border-brand/15 shadow-[var(--shadow-card)]"
                                             : "bg-transparent border-transparent hover:bg-hover"
                                     }`}
                                 >
+                                    {isActive && (
+                                        <span aria-hidden='true' className='absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand-ink shadow-[var(--shadow-brand)]' />
+                                    )}
                                     <div className={`flex items-center justify-center shrink-0 w-7 h-7 rounded-lg transition-colors duration-150 ${
                                         isActive
                                             ? "bg-surface text-brand-ink shadow-[var(--shadow-card)]"
-                                            : "bg-input text-ink-muted group-hover:text-ink-soft"
+                                            : "bg-input text-ink-muted group-hover:bg-surface group-hover:text-ink-soft group-hover:shadow-[var(--shadow-card)]"
                                     }`}>
                                         <MessageSquare size={13} />
                                     </div>
-                                    <span className={`flex-1 min-w-0 text-[12.5px] truncate ${isActive ? "font-semibold text-ink" : "font-medium text-ink-soft"}`}>
+                                    <span title={conv?.title || "New Chat"} className={`flex-1 min-w-0 text-[12.5px] truncate ${isActive ? "font-semibold text-ink" : "font-medium text-ink-soft"}`}>
                                         {conv?.title || "New Chat"}
                                     </span>
                                     <button
@@ -314,12 +328,12 @@ function SideBar() {
 
                     <div className='px-3.5 py-3 border-t border-line'>
                         {userData ? (
-                            <div className='flex items-center gap-2.5'>
+                            <div className='flex items-center gap-2.5 rounded-2xl border border-line bg-surface/70 p-2.5 shadow-[var(--shadow-card)] backdrop-blur'>
                                 <div className='relative shrink-0'>
                                     {(userData?.avatar && !imageError)
                                         ? (
                                             <img
-                                                className='w-9 h-9 rounded-full object-cover border border-line'
+                                                className='w-9 h-9 rounded-full object-cover border border-brand/25'
                                                 src={userData?.avatar}
                                                 alt={userData?.name || "Profile"}
                                                 onError={() => setImageError(true)} />
@@ -344,7 +358,7 @@ function SideBar() {
                                         </span>
                                         <span className='block h-1 w-full rounded-full bg-line mt-1 overflow-hidden'>
                                             <span
-                                                className='block h-full rounded-full bg-brand-solid transition-all duration-500'
+                                                className='block h-full rounded-full bg-gradient-to-r from-brand-2 to-brand-solid transition-[width] duration-500'
                                                 style={{ width: `${Math.min(100, Math.max(0, sidebarUsedPercent))}%` }}
                                             />
                                         </span>

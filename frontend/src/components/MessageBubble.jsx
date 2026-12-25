@@ -6,14 +6,15 @@ import { setArtifacts } from '../redux/messageSlice'
 import CodeBlock from './CodeBlock'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { safeHttpUrl, safeLinkUrl } from '../utils/url'
+import { BrandLogo } from './Brand'
 
 const IMAGE_CLASS = 'block w-full max-w-[512px] h-auto rounded-2xl cursor-zoom-in hover:opacity-95 transition-opacity duration-150 my-3'
 
 function artifactMeta(artifact) {
   if (artifact?.type === 'PDF') return { Icon: FileText, label: 'PDF Document', className: 'bg-bad/10 text-bad' }
-  if (artifact?.type === 'PPT') return { Icon: Presentation, label: 'PowerPoint Presentation', className: 'bg-orange-500/10 text-orange-600' }
+  if (artifact?.type === 'PPT') return { Icon: Presentation, label: 'PowerPoint Presentation', className: 'bg-coin/10 text-coin' }
   return { Icon: Code2, label: 'Code Project', className: 'bg-brand-soft text-brand-ink' }
 }
 
@@ -27,7 +28,7 @@ function ArtifactCard({ artifact, onOpen }) {
       type='button'
       onClick={onOpen}
       aria-label={`Open ${artifact?.title || label}`}
-      className='w-full flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left shadow-[var(--shadow-card)] hover:bg-hover transition-colors duration-150 cursor-pointer'
+      className='group w-full flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left shadow-[var(--shadow-card)] transition-[border-color,box-shadow,background-color] duration-150 hover:border-brand/35 hover:bg-hover hover:shadow-[var(--shadow-pop)] cursor-pointer'
     >
       <span className={`flex items-center justify-center w-10 h-10 rounded-xl shrink-0 ${className}`}>
         <Icon size={18} />
@@ -36,13 +37,14 @@ function ArtifactCard({ artifact, onOpen }) {
         <span className='block text-[14px] font-medium text-ink truncate'>{artifact?.title || 'Untitled'}</span>
         <span className='block text-[12px] text-ink-muted truncate'>{label}</span>
       </span>
-      <ChevronRight size={16} className='text-ink-muted shrink-0' />
+      <ChevronRight size={16} className='text-ink-muted shrink-0 transition-transform duration-150 group-hover:translate-x-0.5' />
     </button>
   )
 }
 
 function MessageBubble({ role, content, images, artifacts }) {
   const isUser = role === 'user'
+  const reduceMotion = useReducedMotion()
   const dispatch = useDispatch()
   const safeImages = Array.isArray(images) ? images.map((img) => safeHttpUrl(img)).filter(Boolean) : []
   const safeArtifacts = Array.isArray(artifacts)
@@ -97,15 +99,21 @@ function MessageBubble({ role, content, images, artifacts }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       className={`group flex ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div className={`min-w-0 ${isUser ? 'max-w-[80%] md:max-w-[70%]' : 'w-full'}`}>
+      <div className={`min-w-0 ${isUser ? 'max-w-[85%] sm:max-w-[80%] md:max-w-[70%]' : 'w-full'}`}>
+        {!isUser && (
+          <div className='mb-2.5 flex items-center gap-2'>
+            <BrandLogo size={22} />
+            <span className='text-[12px] font-medium text-ink-soft'>CortexAI</span>
+          </div>
+        )}
         <div className={`break-words overflow-hidden
           ${isUser
-            ? 'chat-prose rounded-3xl bg-brand-soft px-5 py-3 text-ink text-[15px] leading-relaxed'
+            ? 'chat-prose rounded-[24px] rounded-br-md border border-brand/20 bg-brand-soft px-4 py-2.5 text-ink shadow-[var(--shadow-card)] text-[15px] leading-relaxed'
             : 'chat-prose text-ink text-[16px] leading-[1.65]'
           }`}>
 
@@ -123,10 +131,10 @@ function MessageBubble({ role, content, images, artifacts }) {
             remarkPlugins={[remarkGfm]}
             components={{
               h1: ({ children }) => (
-                <h1 className='text-[20px] leading-snug font-bold mt-6 mb-2 tracking-tight'>{children}</h1>
+                <h1 className='font-serif text-[21px] leading-snug font-medium mt-6 mb-2 tracking-tight'>{children}</h1>
               ),
               h2: ({ children }) => (
-                <h2 className='text-[17px] leading-snug font-semibold mt-5 mb-2 tracking-tight'>{children}</h2>
+                <h2 className='font-serif text-[18px] leading-snug font-medium mt-5 mb-2 tracking-tight'>{children}</h2>
               ),
               h3: ({ children }) => (
                 <h3 className='text-[16px] leading-snug font-semibold mt-4 mb-1.5'>{children}</h3>
@@ -157,7 +165,7 @@ function MessageBubble({ role, content, images, artifacts }) {
               ),
               pre: ({ children }) => <>{children}</>,
               table: ({ children }) => (
-                <div className='overflow-x-auto my-4 rounded-xl border border-line'>
+                <div className='overflow-x-auto my-4 rounded-xl border border-line bg-surface shadow-[var(--shadow-card)]'>
                   <table className='min-w-full text-[14px] leading-relaxed'>
                     {children}
                   </table>
@@ -211,7 +219,7 @@ function MessageBubble({ role, content, images, artifacts }) {
                   return <CodeBlock language={language} code={value.replace(/\n$/, '')} />
                 }
                 return (
-                  <code className={`px-1.5 py-0.5 rounded-md font-mono text-[0.85em] ${isUser ? 'bg-white/60 text-ink' : 'bg-hover text-ink'}`}>
+                  <code className={`px-1.5 py-0.5 rounded-md font-mono text-[0.85em] ${isUser ? 'bg-white/60 text-ink' : 'border border-line bg-hover text-ink'}`}>
                     {value}
                   </code>
                 )
@@ -240,18 +248,18 @@ function MessageBubble({ role, content, images, artifacts }) {
         )}
 
         {!isUser && (
-          <div className='flex items-center gap-0.5 mt-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'>
-            <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
-              {copiedMsg ? <Check size={16} className='text-ok' /> : <Copy size={16} />}
+          <div className='mt-3 inline-flex items-center gap-0.5 rounded-full border border-line bg-surface/80 px-1 py-0.5 shadow-[var(--shadow-card)] backdrop-blur transition-opacity duration-200 opacity-100 focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100'>
+            <button type='button' aria-label='Copy response' title='Copy' onClick={copyAnswer} className='flex items-center justify-center w-7 h-7 rounded-full bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-[background-color,color,transform] duration-150'>
+              {copiedMsg ? <Check size={15} className='text-ok' /> : <Copy size={15} />}
             </button>
-            <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-all'>
-              <RotateCcw size={16} />
+            <button type='button' aria-label='Regenerate response' title='Regenerate' onClick={regenerate} className='flex items-center justify-center w-7 h-7 rounded-full bg-transparent border-none text-ink-muted hover:text-ink hover:bg-hover active:scale-95 cursor-pointer transition-[background-color,color,transform] duration-150'>
+              <RotateCcw size={15} />
             </button>
-            <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === 'up' ? null : 'up')} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === 'up' ? 'text-brand-ink bg-brand-soft' : 'text-ink-muted hover:text-ink hover:bg-hover'}`}>
-              <ThumbsUp size={16} fill={feedback === 'up' ? 'currentColor' : 'none'} />
+            <button type='button' aria-label='Good response' title='Good response' onClick={() => setFeedback(feedback === 'up' ? null : 'up')} className={`flex items-center justify-center w-7 h-7 rounded-full bg-transparent border-none active:scale-95 cursor-pointer transition-[background-color,color,transform] duration-150 ${feedback === 'up' ? 'text-brand-ink bg-brand-soft' : 'text-ink-muted hover:text-ink hover:bg-hover'}`}>
+              <ThumbsUp size={15} fill={feedback === 'up' ? 'currentColor' : 'none'} />
             </button>
-            <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === 'down' ? null : 'down')} className={`flex items-center justify-center w-8 h-8 rounded-lg bg-transparent border-none active:scale-95 cursor-pointer transition-all ${feedback === 'down' ? 'text-bad bg-bad/10' : 'text-ink-muted hover:text-ink hover:bg-hover'}`}>
-              <ThumbsDown size={16} fill={feedback === 'down' ? 'currentColor' : 'none'} />
+            <button type='button' aria-label='Bad response' title='Bad response' onClick={() => setFeedback(feedback === 'down' ? null : 'down')} className={`flex items-center justify-center w-7 h-7 rounded-full bg-transparent border-none active:scale-95 cursor-pointer transition-[background-color,color,transform] duration-150 ${feedback === 'down' ? 'text-bad bg-bad/10' : 'text-ink-muted hover:text-ink hover:bg-hover'}`}>
+              <ThumbsDown size={15} fill={feedback === 'down' ? 'currentColor' : 'none'} />
             </button>
           </div>
         )}

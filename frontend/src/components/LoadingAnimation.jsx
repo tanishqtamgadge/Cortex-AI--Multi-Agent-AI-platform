@@ -21,7 +21,7 @@ function LoadingAnimation() {
     const label = THINKING_LABELS[labelIndex]
 
     return (
-        <div className='flex items-center gap-3 max-w-[72%] py-1'>
+        <div className='flex w-fit max-w-[85%] items-center gap-3 rounded-2xl border border-line bg-surface/80 px-3.5 py-2.5 shadow-[var(--shadow-card)] backdrop-blur'>
             <div className='relative w-9 h-9 flex items-center justify-center shrink-0'>
                 {
                     [0, 0.45, 0.9].map((delay, i) => (

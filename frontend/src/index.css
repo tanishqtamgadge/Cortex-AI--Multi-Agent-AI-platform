@@ -249,3 +249,13 @@ body {
     animation: none;
   }
 }
+
+/* Faint engineering grid for the workspace empty state (fades out at edges) */
+.cortex-grid-bg {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(closest-side, black 30%, transparent 100%);
+  mask-image: radial-gradient(closest-side, black 30%, transparent 100%);
+}

@@ -500,11 +500,11 @@ function ChatInput() {
   const ActiveAgentIcon = activeAgent.icon
 
   return (
-    <div className='relative z-30 w-full px-3 md:px-5 pt-1 pb-3.5 bg-canvas'>
-      <div className='flex flex-col gap-1.5 bg-surface border border-line rounded-2xl px-2.5 py-2.5 shadow-[var(--shadow-card)] focus-within:border-brand/45 transition-colors duration-200'>
+    <div className='relative z-30 w-full px-3 pt-4 pb-3.5 md:px-5 [background-image:linear-gradient(to_top,var(--canvas)_62%,transparent)]'>
+      <div className='mx-auto flex w-full max-w-[768px] flex-col gap-1.5 rounded-[26px] border border-line bg-surface/85 px-3 py-2.5 shadow-[var(--shadow-pop)] backdrop-blur-xl transition-[border-color,box-shadow] duration-200 focus-within:border-brand/50 focus-within:ring-[3px] focus-within:ring-brand/15'>
 
         {selectedFile && (
-          <div className='flex items-center gap-2 rounded-xl border border-line bg-input px-2 py-1.5 max-w-full'>
+          <div className='flex items-center gap-2 rounded-xl border border-line bg-input px-2 py-1.5 max-w-full shadow-[var(--shadow-card)]'>
             {selectedFile?.type === "application/pdf" ? (
               <span className='flex items-center justify-center w-8 h-8 rounded-lg bg-bad/10 text-bad shrink-0'>
                 <FileText size={15} />
@@ -536,7 +536,7 @@ function ChatInput() {
               aria-label={`Agent: ${selectedAgent}`}
               title='Choose agent'
               onClick={() => setAgentMenuOpen((open) => !open)}
-              className='inline-flex items-center gap-1.5 h-8 pl-2.5 pr-2 rounded-full bg-brand-soft text-brand-ink text-[12px] font-semibold border border-brand/15 hover:bg-hover transition-colors duration-150 cursor-pointer'
+              className='inline-flex items-center gap-1.5 h-9 pl-3 pr-2.5 rounded-full bg-brand-soft/80 text-brand-ink text-[12px] font-semibold border border-brand/20 shadow-[var(--shadow-card)] backdrop-blur hover:bg-brand-soft transition-colors duration-150 cursor-pointer'
             >
               <ActiveAgentIcon size={13} fill={selectedAgent === "Auto" ? "currentColor" : "none"} />
               <span className='max-w-[60px] truncate'>{selectedAgent}</span>
@@ -552,9 +552,9 @@ function ChatInput() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
-                  className='absolute bottom-full left-0 mb-2 z-30 w-[178px] rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-pop)]'
+                  className='absolute bottom-full left-0 mb-2 z-30 w-[190px] rounded-2xl border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-pop)] backdrop-blur-xl'
                 >
-                  <p className='px-2 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted'>Agent</p>
+                  <p className='px-2.5 pt-1.5 pb-1 font-mono text-[10px] text-ink-muted'>Agent</p>
                   {AGENTS.map((agent) => {
                     const Icon = agent.icon
                     const active = selectedAgent === agent.label
@@ -565,7 +565,7 @@ function ChatInput() {
                         role='menuitemradio'
                         aria-checked={active}
                         onClick={() => pickAgent(agent.label)}
-                        className={`agent-tone ${agentToneClass(agent.label)} w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[12px] font-medium text-left border-none cursor-pointer transition-colors duration-150 ${
+                        className={`agent-tone ${agentToneClass(agent.label)} w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-[12px] font-medium text-left border-none cursor-pointer transition-colors duration-150 ${
                           active ? "bg-brand-soft text-brand-ink" : "bg-transparent text-ink-soft hover:bg-hover hover:text-ink"
                         }`}
                       >
@@ -591,7 +591,7 @@ function ChatInput() {
               }
             }}
             value={value}
-            className='flex-1 min-w-0 self-center bg-transparent outline-none resize-none text-[14px] leading-5 py-1.5 text-ink placeholder:text-ink-soft [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50'
+            className='flex-1 min-w-0 self-center bg-transparent outline-none resize-none text-[15px] leading-6 py-1.5 text-ink placeholder:text-ink-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50'
             rows={1}
           />
 
@@ -623,7 +623,7 @@ function ChatInput() {
               type='button'
               aria-label='Attach file'
               title='Attach file'
-              className='flex items-center justify-center w-8 h-8 rounded-full border-none text-ink-muted hover:text-ink hover:bg-hover transition-all duration-150 bg-transparent cursor-pointer'
+              className='flex items-center justify-center w-9 h-9 rounded-full border-none text-ink-muted hover:text-ink hover:bg-hover transition-colors duration-150 bg-transparent cursor-pointer'
               onClick={() => fileRef.current.click()}
             >
               <Paperclip size={16} />
@@ -635,11 +635,11 @@ function ChatInput() {
               title={whisperBusy ? "Transcribing on your device..." : listening ? "Stop voice input" : "Voice input (free, on-device)"}
               disabled={whisperBusy}
               onClick={toggleMic}
-              className={`flex items-center justify-center w-8 h-8 rounded-full border-none transition-all duration-150 ${
+              className={`flex items-center justify-center w-9 h-9 rounded-full border-none transition-colors duration-150 ${
                 whisperBusy
                   ? "bg-brand-soft text-brand-ink cursor-wait"
                   : listening
-                    ? "bg-bad-solid text-white cursor-pointer"
+                    ? "bg-bad-solid text-white cursor-pointer animate-pulse"
                     : "bg-transparent text-ink-muted hover:bg-hover hover:text-ink cursor-pointer"
               }`}
             >
@@ -653,7 +653,7 @@ function ChatInput() {
               aria-label='Stop generating'
               title='Stop generating'
               onClick={() => abortRef.current?.abort()}
-              className='flex items-center justify-center w-8 h-8 rounded-full border-none cursor-pointer transition-all duration-150 bg-bad-solid hover:bg-bad-solid/90 active:scale-95 text-white shrink-0'
+              className='flex items-center justify-center w-9 h-9 rounded-full border-none cursor-pointer transition-[filter,transform] duration-150 bg-bad-solid hover:brightness-110 active:scale-95 text-white shrink-0'
             >
               <Square size={12} fill="currentColor" />
             </button>
@@ -664,10 +664,10 @@ function ChatInput() {
               title='Send message'
               disabled={!value.trim()}
               onClick={handleSendMessage}
-              className={`flex items-center justify-center w-8 h-8 rounded-full border-none transition-all duration-150 shrink-0 ${
+              className={`flex items-center justify-center w-9 h-9 rounded-full border-none shrink-0 ${
                 value.trim()
-                  ? "bg-brand-solid hover:bg-brand-solid/90 text-white shadow-[var(--shadow-brand)] cursor-pointer active:scale-95"
-                  : "bg-brand-soft text-brand-ink/45 cursor-not-allowed"
+                  ? "bg-gradient-to-b from-brand-2 to-brand-solid text-white shadow-[var(--shadow-brand)] transition-[filter,transform] duration-150 hover:brightness-[1.06] cursor-pointer active:scale-95"
+                  : "bg-hover text-ink-muted cursor-not-allowed transition-colors"
               }`}
             >
               <Send size={14} />
@@ -676,7 +676,7 @@ function ChatInput() {
         </div>
       </div>
 
-      <div className='mt-1.5 px-1.5 flex items-center justify-between gap-3 min-h-[14px]'>
+      <div className='mx-auto mt-2 flex min-h-[14px] w-full max-w-[768px] items-center justify-between gap-3 px-2'>
         <p className='hidden sm:block text-[10.5px] text-ink-muted'>Enter to send · Shift + Enter new line · Ctrl + K new chat</p>
         {micHint && <span className='text-[11px] text-coin ml-auto'>{micHint}</span>}
       </div>

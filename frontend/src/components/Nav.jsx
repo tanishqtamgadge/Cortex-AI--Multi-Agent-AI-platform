@@ -1,32 +1,38 @@
-import { MessageSquare } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import ThemeToggle from './ThemeToggle'
+import { BrandLogo } from './Brand'
 
 function Nav() {
   const { selectedConversation } = useSelector(state => state.conversation)
   const { messages } = useSelector(state => state.message)
 
-  if (!selectedConversation) {
-    return (
-      <div className='absolute top-4 right-4 md:right-6 z-20'>
-        <ThemeToggle />
-      </div>
-    )
-  }
+  const title = selectedConversation?.title || "New chat"
+  const messageCount = messages?.length || 0
 
   return (
-    <div className='sticky top-0 z-20 h-14 flex items-center gap-2.5 px-4 md:px-5 border-b border-line bg-canvas/85 backdrop-blur-md shrink-0'>
-      <div className='flex items-center justify-center w-7 h-7 rounded-lg bg-brand-soft border border-brand/15 shrink-0'>
-        <MessageSquare size={13} className='text-brand-ink' />
+    <header className='sticky top-0 z-20 shrink-0 border-b border-line/70 bg-canvas/75 backdrop-blur-xl [background-image:linear-gradient(to_bottom,var(--glow),transparent_140%)]'>
+      <div className='flex h-14 items-center gap-3 pl-14 pr-4 md:px-5 lg:pl-5'>
+        <BrandLogo size={26} className='shrink-0' />
+        <div className='flex min-w-0 flex-1 items-center gap-2.5'>
+          <span
+            aria-hidden='true'
+            className='h-1.5 w-1.5 shrink-0 rounded-full bg-brand shadow-[var(--shadow-brand)]'
+          />
+          <h2 className='min-w-0 truncate text-[15px] font-medium tracking-tight text-ink'>
+            {title}
+          </h2>
+          {messageCount > 0 && (
+            <span className='hidden shrink-0 font-mono text-[10.5px] text-ink-muted sm:block'>
+              {messageCount} {messageCount === 1 ? 'message' : 'messages'}
+            </span>
+          )}
+        </div>
+        <span className='hidden shrink-0 font-mono text-[10.5px] text-ink-muted md:block'>
+          CortexAI workspace
+        </span>
+        <ThemeToggle className='h-8 w-8 shrink-0 shadow-none' />
       </div>
-      <div className='flex-1 min-w-0 truncate text-[14px] font-semibold text-ink tracking-tight'>
-        {selectedConversation?.title || "New Chat"}
-      </div>
-      <div className='hidden sm:block shrink-0 text-[10px] font-medium text-ink-soft bg-input border border-line px-2 py-0.5 rounded-full'>
-        {messages?.length} {messages?.length === 1 ? 'Message' : 'Messages'}
-      </div>
-      <ThemeToggle className='w-8 h-8 shrink-0 shadow-none' />
-    </div>
+    </header>
   )
 }
 

@@ -48,7 +48,7 @@ function ChatArea() {
     return () => { cancelled = true }
   },[selectedId, isNewChat, dispatch])
   return (
-    <div className='relative flex-1 flex flex-col min-w-0 bg-canvas bg-[radial-gradient(60%_45%_at_80%_0%,var(--glow),transparent_70%)]'>
+    <div className='relative flex-1 flex flex-col min-w-0 bg-canvas [background-image:radial-gradient(55%_40%_at_85%_0%,var(--glow),transparent_70%),radial-gradient(45%_35%_at_8%_100%,var(--glow),transparent_70%)]'>
       <Nav/>
       <MessageList/>
       <ChatInput/>
