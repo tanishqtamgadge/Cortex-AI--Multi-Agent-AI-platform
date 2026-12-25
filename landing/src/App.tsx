@@ -100,7 +100,7 @@ export default function App() {
   }, [existingSession, status])
 
   return (
-    <Theme theme={neutralTheme} mode="light">
+    <Theme theme={neutralTheme} mode="dark">
       <div className="site">
         <a className="skip-link" href="#main">
           Skip to content

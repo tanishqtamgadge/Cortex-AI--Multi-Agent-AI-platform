@@ -1,8 +1,8 @@
 import { FcGoogle } from 'react-icons/fc'
 import { Route, Zap } from 'lucide-react'
 
-// Purple rounded-square lightning mark used across the app (matches the
-// reference logo in the sidebar, landing page and message headers).
+// Ember rounded-square lightning mark used across the app (matches the
+// brand mark in the sidebar, landing page and message headers).
 export function BrandLogo({ size = 32, iconSize, className = "" }) {
   const icon = iconSize ?? Math.round(size * 0.52)
   return (

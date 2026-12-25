@@ -1,4 +1,4 @@
-/* Paper & Signal: landing styles. Colours, fonts, spacing and depth all resolve from tokens.css. */
+/* Graphite & Ember: landing styles. Colours, fonts, spacing and depth all resolve from tokens.css. */
 
 html {
   overflow-x: clip;
@@ -34,7 +34,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-cobalt);
+  background: var(--color-ember);
   color: var(--color-surface);
 }
 
@@ -135,7 +135,7 @@ svg {
 }
 
 .brand-mark__face {
-  fill: var(--color-cobalt);
+  fill: var(--color-ember);
   stroke: var(--color-surface);
   stroke-width: 1.5;
   stroke-linejoin: round;
@@ -151,7 +151,7 @@ svg {
 
 .brand-mark__signal {
   fill: var(--color-signal);
-  stroke: var(--color-ink);
+  stroke: var(--color-surface);
   stroke-width: 1.4;
 }
 
@@ -164,7 +164,7 @@ svg {
   line-height: 1;
 }
 
-/* Google CTA: Astryx Button, styled to Paper & Signal ------------------- */
+/* Google CTA: Astryx Button, styled to Graphite & Ember ------------------ */
 
 .btn-cta.astryx-button {
   position: relative;
@@ -179,7 +179,7 @@ svg {
   padding: 0 1.45rem 0 0.95rem;
   border: 0;
   border-radius: var(--radius-pill);
-  background-color: var(--color-cobalt);
+  background-color: var(--color-ember);
   color: var(--color-surface);
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -198,7 +198,7 @@ svg {
 }
 
 .btn-cta.astryx-button:hover {
-  background-color: var(--color-cobalt-hover);
+  background-color: var(--color-ember-hover);
   color: var(--color-surface);
   transform: translateY(-2px);
   box-shadow: var(--shadow-cta-hover);
@@ -221,9 +221,9 @@ svg {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px var(--color-ink-08);
+  background: var(--color-inverse-raised);
+  color: var(--color-inverse-ink);
+  box-shadow: inset 0 0 0 1px var(--color-inverse-ink-08);
 }
 
 .btn-cta__text {
@@ -299,7 +299,7 @@ svg {
 }
 
 .btn-cta--band .btn-cta__glyph {
-  background: var(--color-paper);
+  background: var(--color-inverse-raised);
 }
 
 /* Header ---------------------------------------------------------------- */
@@ -439,7 +439,7 @@ svg {
 }
 
 .hero__line--accent {
-  color: var(--color-cobalt);
+  color: var(--color-ember);
 }
 
 .hero__lede {
@@ -484,8 +484,8 @@ svg {
 }
 
 .hero__link:hover {
-  color: var(--color-cobalt);
-  text-decoration-color: var(--color-cobalt);
+  color: var(--color-ember);
+  text-decoration-color: var(--color-ember);
 }
 
 .hero__link:hover svg {
@@ -517,7 +517,7 @@ svg {
 .hero__note svg {
   flex: none;
   margin-top: 0.12rem;
-  color: var(--color-cobalt);
+  color: var(--color-ember);
 }
 
 .hero__stage {
@@ -622,7 +622,7 @@ svg {
 }
 
 .rf-route--active {
-  stroke: var(--color-cobalt);
+  stroke: var(--color-ember);
   stroke-width: 1.8;
   opacity: 1;
 }
@@ -636,8 +636,8 @@ svg {
 }
 
 .rf-cube--core {
-  fill: var(--color-cobalt);
-  stroke: var(--color-cobalt);
+  fill: var(--color-ember);
+  stroke: var(--color-ember);
   opacity: 1;
 }
 
@@ -649,13 +649,13 @@ svg {
 }
 
 .rf-node--active {
-  fill: var(--color-cobalt);
-  stroke: var(--color-cobalt);
+  fill: var(--color-ember);
+  stroke: var(--color-ember);
 }
 
 .rf-node--ring {
   fill: none;
-  stroke: var(--color-cobalt);
+  stroke: var(--color-ember);
   stroke-width: 1;
   opacity: 0.42;
 }
@@ -668,7 +668,7 @@ svg {
 }
 
 .rf-pulse {
-  fill: var(--color-cobalt);
+  fill: var(--color-ember);
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -694,7 +694,7 @@ svg {
 }
 
 .rf-label--active {
-  fill: var(--color-cobalt);
+  fill: var(--color-ember);
   font-weight: 600;
 }
 
@@ -712,9 +712,9 @@ svg {
   position: absolute;
   inset: 1.3rem -0.95rem -1.05rem 1.15rem;
   z-index: 0;
-  border: 1px solid var(--color-cobalt-22);
+  border: 1px solid var(--color-ember-22);
   border-radius: var(--radius-xl);
-  background: var(--color-cobalt-soft);
+  background: var(--color-ember-soft);
   transform: rotate(2.1deg);
   transition: transform 0.5s var(--ease-out);
 }
@@ -760,8 +760,8 @@ svg {
   width: 0.56rem;
   height: 0.56rem;
   border-radius: 0.14rem;
-  background: var(--color-cobalt);
-  box-shadow: inset 0 0 0 1px var(--color-cobalt-deep);
+  background: var(--color-ember);
+  box-shadow: inset 0 0 0 1px var(--color-ember-deep);
   transform: rotate(45deg);
 }
 
@@ -791,7 +791,7 @@ svg {
 }
 
 .desk__status[data-routing='true'] .desk__status-dot {
-  background: var(--color-cobalt);
+  background: var(--color-ember);
   animation: status-pulse 0.7s ease-in-out infinite;
 }
 
@@ -868,8 +868,8 @@ svg {
 }
 
 .desk__composer:focus-within {
-  border-color: var(--color-cobalt);
-  box-shadow: 0 0 0 3px var(--color-cobalt-14);
+  border-color: var(--color-ember);
+  box-shadow: 0 0 0 3px var(--color-ember-14);
 }
 
 .desk__label {
@@ -929,22 +929,22 @@ svg {
   height: 2.65rem;
   border: 0;
   border-radius: 0.82rem;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
   color: var(--color-surface);
   cursor: pointer;
-  box-shadow: 0 3px 0 0 var(--color-cobalt-deep);
+  box-shadow: 0 3px 0 0 var(--color-ember-deep);
   transition:
     background-color 0.2s var(--ease-soft),
     box-shadow 0.2s var(--ease-soft);
 }
 
 .desk__send:hover:not(:disabled) {
-  background: var(--color-cobalt-hover);
+  background: var(--color-ember-hover);
 }
 
 .desk__send:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 0 var(--color-cobalt-deep);
+  box-shadow: 0 1px 0 0 var(--color-ember-deep);
 }
 
 .desk__send:disabled {
@@ -956,7 +956,7 @@ svg {
 }
 
 .desk__send:focus-visible {
-  outline: 2px solid var(--color-cobalt);
+  outline: 2px solid var(--color-ember);
   outline-offset: 3px;
 }
 
@@ -1017,8 +1017,8 @@ svg {
   width: 2.15rem;
   height: 2.15rem;
   border-radius: 0.72rem;
-  background: var(--color-cobalt-soft);
-  color: var(--color-cobalt);
+  background: var(--color-ember-soft);
+  color: var(--color-ember);
 }
 
 .desk-result__heading {
@@ -1028,7 +1028,7 @@ svg {
 
 .desk-result__meta {
   margin: 0.08rem 0 0.22rem;
-  color: var(--color-cobalt);
+  color: var(--color-ember);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 650;
@@ -1099,7 +1099,7 @@ svg {
 }
 
 .desk-result__chips svg {
-  color: var(--color-cobalt);
+  color: var(--color-ember);
 }
 
 .desk-result__code {
@@ -1107,8 +1107,8 @@ svg {
   padding: 0.72rem 0.8rem;
   overflow-x: auto;
   border-radius: 0.75rem;
-  background: var(--color-ink);
-  color: var(--color-inverse-ink);
+  background: var(--color-code-bg);
+  color: var(--color-code-ink);
   font-family: var(--font-mono);
   font-size: 0.65rem;
   line-height: 1.62;
@@ -1131,8 +1131,7 @@ svg {
 .desk-result__line-num {
   flex: none;
   width: 1.2rem;
-  color: var(--color-inverse-muted);
-  opacity: 0.55;
+  color: var(--color-code-muted);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -1144,7 +1143,7 @@ svg {
   height: 6.1rem;
   margin-top: 0.8rem;
   overflow: hidden;
-  border: 1px solid var(--color-line-soft);
+  border: 1px solid var(--color-line);
   border-radius: 0.85rem;
   background: var(--color-paper);
 }
@@ -1154,15 +1153,15 @@ svg {
   flex-direction: column;
   justify-content: space-between;
   padding: 0.62rem var(--space-3) 0.72rem;
-  border-color: var(--color-cobalt-22);
-  background: var(--color-cobalt-soft);
+  border-color: var(--color-ember-22);
+  background: var(--color-ember-soft);
 }
 
 .viz-search__head {
   display: flex;
   align-items: center;
   gap: 0.48rem;
-  color: var(--color-cobalt-deep);
+  color: var(--color-ember-hover);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 650;
@@ -1181,7 +1180,7 @@ svg {
   display: block;
   width: 3px;
   border-radius: 2px;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
 }
 
 .viz-search__signal span:nth-child(1) {
@@ -1198,7 +1197,7 @@ svg {
 
 .viz-search__pass {
   margin-left: auto;
-  color: var(--color-cobalt);
+  color: var(--color-ember);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -1215,7 +1214,7 @@ svg {
   display: block;
   flex: 1;
   border-radius: 0.35rem 0.35rem 0.2rem 0.2rem;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
 }
 
 .viz-search__tracks span:nth-child(1) {
@@ -1261,10 +1260,10 @@ svg {
   width: 4.1rem;
   height: 4.65rem;
   padding: 0.98rem var(--space-2) 0.35rem;
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid var(--color-inverse-line);
   border-radius: 0.5rem;
-  background: var(--color-surface);
-  box-shadow: 3px 3px 0 0 var(--color-cobalt-soft);
+  background: var(--color-inverse-raised);
+  box-shadow: 3px 3px 0 0 var(--color-ember-22);
   transform: rotate(-2.5deg);
 }
 
@@ -1274,10 +1273,10 @@ svg {
   right: -1px;
   width: 0.85rem;
   height: 0.85rem;
-  border-bottom: 1px solid var(--color-line-strong);
-  border-left: 1px solid var(--color-line-strong);
+  border-bottom: 1px solid var(--color-inverse-line);
+  border-left: 1px solid var(--color-inverse-line);
   border-bottom-left-radius: 0.3rem;
-  background: var(--color-cobalt-soft);
+  background: var(--color-inverse-soft);
 }
 
 .viz-doc__line {
@@ -1285,7 +1284,7 @@ svg {
   height: 3px;
   margin-bottom: var(--space-1);
   border-radius: 3px;
-  background: var(--color-line-strong);
+  background: var(--color-inverse-ink-28);
 }
 
 .viz-doc__line--one {
@@ -1306,8 +1305,8 @@ svg {
   bottom: 0.3rem;
   padding: 0.12rem 0.28rem;
   border-radius: 0.25rem;
-  background: var(--color-cobalt-soft);
-  color: var(--color-cobalt-deep);
+  background: var(--color-ember);
+  color: var(--color-surface);
   font-family: var(--font-mono);
   font-size: 0.55rem;
   font-weight: 650;
@@ -1336,7 +1335,7 @@ svg {
   width: 0.35rem;
   height: 0.35rem;
   border-radius: 50%;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
 }
 
 .viz--slides {
@@ -1363,7 +1362,7 @@ svg {
 .viz-slide--mid {
   top: 0.82rem;
   left: 1.45rem;
-  background: var(--color-cobalt-deep);
+  background: var(--color-ember-deep);
   opacity: 0.78;
   transform: rotate(-2.2deg);
 }
@@ -1379,7 +1378,7 @@ svg {
 
 .viz-slide__num {
   display: block;
-  color: var(--color-cobalt);
+  color: var(--color-ember);
   font-family: var(--font-mono);
   font-size: 0.55rem;
   font-weight: 650;
@@ -1401,7 +1400,7 @@ svg {
   height: 0.22rem;
   margin-top: 0.36rem;
   border-radius: 0.2rem;
-  background: var(--color-line-strong);
+  background: var(--color-muted-soft);
 }
 
 .viz-slide__bar--short {
@@ -1427,7 +1426,7 @@ svg {
 
 .viz-slides__rail span.is-active {
   width: 1.1rem;
-  background: var(--color-cobalt);
+  background: var(--color-ember-ink);
 }
 
 .viz--vision {
@@ -1452,7 +1451,7 @@ svg {
   z-index: 3;
   width: 0.62rem;
   height: 0.62rem;
-  border-color: var(--color-signal);
+  border-color: var(--color-ember-ink);
   border-style: solid;
   border-width: 0;
 }
@@ -1492,7 +1491,7 @@ svg {
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 50%;
-  background: var(--color-signal);
+  background: var(--color-ember-ink);
 }
 
 .viz-vision__ridge {
@@ -1506,12 +1505,12 @@ svg {
 
 .viz-vision__ridge--back {
   left: -1.6rem;
-  background: var(--color-cobalt-deep);
+  background: var(--color-ember-deep);
 }
 
 .viz-vision__ridge--front {
   right: -2rem;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
 }
 
 .viz-vision__reticle {
@@ -1578,7 +1577,7 @@ svg {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
   transform-origin: left center;
   animation: routing-line 0.72s var(--ease-soft) infinite;
 }
@@ -1589,8 +1588,8 @@ svg {
   height: 0.46rem;
   margin-right: 0.8rem;
   border-radius: 50%;
-  background: var(--color-cobalt);
-  box-shadow: 0 0 0 4px var(--color-cobalt-14);
+  background: var(--color-ember);
+  box-shadow: 0 0 0 4px var(--color-ember-14);
   animation: spark-pulse 0.72s var(--ease-soft) infinite;
 }
 
@@ -1601,9 +1600,9 @@ svg {
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 0.82rem;
-  background: var(--color-cobalt);
+  background: var(--color-ember);
   color: var(--color-surface);
-  box-shadow: 0 3px 0 0 var(--color-cobalt-deep);
+  box-shadow: 0 3px 0 0 var(--color-ember-deep);
 }
 
 .desk-routing__label {
@@ -1611,7 +1610,7 @@ svg {
   align-items: center;
   gap: 0.45rem;
   margin: 0 0 0.8rem;
-  color: var(--color-cobalt);
+  color: var(--color-ember);
   font-family: var(--font-sans);
   font-size: 0.7rem;
   font-weight: 650;
@@ -1781,7 +1780,7 @@ svg {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--color-cobalt-soft);
+  background: var(--color-ember-soft);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.45s var(--ease-out);
@@ -1821,8 +1820,8 @@ svg {
 
 .agent-row__link:hover .agent-row__icon,
 .agent-row__link:focus-visible .agent-row__icon {
-  border-color: var(--color-cobalt);
-  background: var(--color-cobalt);
+  border-color: var(--color-ember);
+  background: var(--color-ember);
   color: var(--color-surface);
   transform: rotate(-5deg) scale(1.04);
 }
@@ -1910,8 +1909,8 @@ svg {
 
 .agent-row__link:hover .agent-row__go,
 .agent-row__link:focus-visible .agent-row__go {
-  border-color: var(--color-cobalt);
-  background: var(--color-cobalt);
+  border-color: var(--color-ember);
+  background: var(--color-ember);
   color: var(--color-surface);
   transform: translate3d(2px, -2px, 0);
 }
@@ -1984,7 +1983,7 @@ svg {
 }
 
 .story__counter > span {
-  color: var(--color-signal);
+  color: var(--color-ember-ink);
   font-weight: 650;
 }
 
@@ -2042,7 +2041,7 @@ svg {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--color-inverse-ink-55);
+  color: var(--color-inverse-muted);
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 500;
@@ -2078,7 +2077,7 @@ svg {
 }
 
 .story__tick[data-active='true'] .story__tick-line {
-  background: var(--color-signal);
+  background: var(--color-ember-ink);
   transform: scaleX(1);
 }
 
@@ -2178,7 +2177,7 @@ svg {
   align-items: center;
   gap: 0.45rem;
   margin-top: 1.3rem;
-  color: var(--color-signal);
+  color: var(--color-ember-ink);
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 500;
@@ -2296,7 +2295,7 @@ svg {
 }
 
 .artifact-stack__label[data-state='active'] .artifact-stack__num {
-  color: var(--color-signal);
+  color: var(--color-ember-ink);
 }
 
 .artifact-stack__label[data-state='past'] {
@@ -2414,7 +2413,7 @@ svg {
 }
 
 .slab__motif--accent {
-  stroke: var(--color-signal);
+  stroke: var(--color-ember-ink);
 }
 
 .slab__node {
@@ -2428,29 +2427,29 @@ svg {
 }
 
 .slab__node--accent {
-  fill: var(--color-signal);
-  stroke: var(--color-signal);
+  fill: var(--color-ember-ink);
+  stroke: var(--color-ember-ink);
 }
 
 .slab__check {
-  stroke: var(--color-signal-ink);
+  stroke: var(--color-inverse-raised);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .slab-layer[data-state='active'] .slab__top {
-  fill: var(--color-cobalt);
-  stroke: var(--color-cobalt-soft);
+  fill: var(--color-ember);
+  stroke: var(--color-ember-soft);
 }
 
 .slab-layer[data-state='active'] .slab__side {
-  fill: var(--color-cobalt-deep);
-  stroke: var(--color-cobalt-36);
+  fill: var(--color-ember-deep);
+  stroke: var(--color-ember-36);
 }
 
 .slab-layer[data-state='active'] .slab__crease {
-  stroke: var(--color-cobalt-22);
+  stroke: var(--color-ember-22);
 }
 
 .slab-layer[data-state='active'] .slab__motif {
@@ -2458,17 +2457,17 @@ svg {
 }
 
 .slab-layer[data-state='active'] .slab__motif--accent {
-  stroke: var(--color-signal);
+  stroke: var(--color-ember-deep);
 }
 
 .slab-layer[data-state='active'] .slab__node {
-  fill: var(--color-cobalt-deep);
-  stroke: var(--color-cobalt-soft);
+  fill: var(--color-ember-deep);
+  stroke: var(--color-ember-soft);
 }
 
 .slab-layer[data-state='active'] .slab__node--accent {
-  fill: var(--color-signal);
-  stroke: var(--color-signal);
+  fill: var(--color-ember-deep);
+  stroke: var(--color-ember-deep);
 }
 
 /* Trust ------------------------------------------------------------------ */
@@ -2563,7 +2562,7 @@ svg {
   overflow: hidden;
   padding: clamp(2.2rem, 5.2vw, var(--space-20));
   border-radius: var(--radius-lg);
-  background: var(--color-cobalt);
+  background: var(--color-ember);
   color: var(--color-surface);
 }
 
@@ -2606,8 +2605,9 @@ svg {
 .cta-band__lede {
   max-width: 28rem;
   margin: clamp(var(--space-4), 2vw, var(--space-6)) 0 0;
-  color: var(--color-cobalt-soft);
+  color: var(--color-surface);
   font-size: clamp(1rem, 1.15vw, 1.1rem);
+  font-weight: 500;
   line-height: 1.58;
 }
 
@@ -2620,10 +2620,10 @@ svg {
 }
 
 .cta-band__note {
-  color: var(--color-cobalt-soft);
+  color: var(--color-surface);
   font-family: var(--font-sans);
   font-size: 0.68rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.4;
 }

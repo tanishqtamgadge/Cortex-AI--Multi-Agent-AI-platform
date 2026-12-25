@@ -1,4 +1,4 @@
-// Light / Dark / System theme handling (Premium Lavender palette).
+// Light / Dark / System theme handling (Warm Paper + Graphite & Ember palette).
 // The initial theme is applied before first paint by an inline script in
 // index.html (same storage key). This module owns runtime switching and
 // exposes both naming styles used across components:
@@ -10,7 +10,7 @@ export const THEME_EVENT_LEGACY = "cortex:theme"
 export const THEME_MODES = ["light", "dark", "system"]
 
 const DARK_QUERY = "(prefers-color-scheme: dark)"
-const META_COLORS = { light: "#f6f7fb", dark: "#14131d" }
+const META_COLORS = { light: "#f7f4ee", dark: "#0f1011" }
 
 let systemListenerBound = false
 

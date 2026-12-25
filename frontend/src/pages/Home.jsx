@@ -94,7 +94,7 @@ function Home() {
     if (!userData) {
         return (
             <div className='relative min-h-screen overflow-hidden bg-canvas text-ink'>
-                {/* soft lavender ambient light */}
+                {/* soft ember ambient light */}
                 <div className='pointer-events-none absolute inset-0 overflow-hidden'>
                     <div className='absolute -top-64 right-[-12%] w-[640px] h-[640px] rounded-full bg-[var(--glow)] blur-3xl' />
                     <div className='absolute bottom-[-35%] left-[-12%] w-[540px] h-[540px] rounded-full bg-[var(--glow)] blur-3xl opacity-80' />
@@ -193,10 +193,10 @@ function Home() {
                             <FloatingTile delay={0} className='left-1 top-12 text-[color:var(--success)]'>
                                 <Code2 size={22} />
                             </FloatingTile>
-                            <FloatingTile delay={0.6} className='right-0 top-7 text-[#e5566d]'>
+                            <FloatingTile delay={0.6} className='right-0 top-7 text-[color:var(--error)]'>
                                 <FileText size={22} />
                             </FloatingTile>
-                            <FloatingTile delay={0.9} className='left-8 bottom-8 text-[#ef7a2e]'>
+                            <FloatingTile delay={0.9} className='left-8 bottom-8 text-[color:var(--coin)]'>
                                 <Presentation size={22} />
                             </FloatingTile>
                             <FloatingTile delay={0.3} className='right-6 bottom-12 text-brand-ink'>
