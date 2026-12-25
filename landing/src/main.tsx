@@ -1,5 +1,6 @@
-import '@fontsource/instrument-serif/400.css'
-import '@fontsource-variable/dm-sans/index.css'
+import '@fontsource-variable/newsreader/index.css'
+import '@fontsource-variable/newsreader/wght-italic.css'
+import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import '@astryxdesign/theme-neutral/fonts.css'
 import '@astryxdesign/core/reset.css'

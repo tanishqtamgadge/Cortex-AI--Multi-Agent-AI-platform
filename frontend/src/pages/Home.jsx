@@ -115,10 +115,10 @@ function Home() {
                         transition={{ duration: 0.4, ease: "easeOut" }}
                         className='max-w-[560px]'
                     >
-                        <h1 className='text-[36px] sm:text-[46px] leading-[1.08] font-extrabold tracking-[-0.03em] text-ink'>
+                        <h1 className='font-serif text-[38px] sm:text-[50px] leading-[1.04] font-medium tracking-[-0.015em] text-ink'>
                             Your All-in-One
                             <br />
-                            <span className='text-brand-ink'>AI Workspace</span>
+                            <span className='italic text-brand-ink'>AI Workspace</span>
                         </h1>
                         <p className='mt-5 text-[15px] sm:text-[16px] leading-relaxed text-ink-soft max-w-[440px]'>
                             Chat, search the web, write code, and create documents {'\u2014'} all in one place.

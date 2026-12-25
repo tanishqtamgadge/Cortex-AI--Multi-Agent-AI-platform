@@ -82,9 +82,9 @@
   --color-black-35: rgba(0, 0, 0, 0.35);
   --color-black-50: rgba(0, 0, 0, 0.5);
 
-  /* Type */
-  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-sans: 'DM Sans Variable', 'DM Sans', 'Avenir Next', 'Segoe UI', sans-serif;
+  /* Type: Claude-style pairing — Newsreader serif display, Inter sans */
+  --font-display: 'Newsreader Variable', 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
   /* Layout and rhythm */
